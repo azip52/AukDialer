@@ -1,4 +1,4 @@
-name: 构建测试 APK
+name: 构建个人版 APK
 
 on:
   push:
@@ -26,21 +26,22 @@ jobs:
       - name: 安装 Android SDK 平台
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"'
 
-      # trial 采用独立包名，干净的构建环境会生成 Android 调试密钥。
-      - name: 运行单元测试并构建 trial APK
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleTrial
+      # 个人版使用独立包名，未配置签名时使用构建环境生成的调试密钥。
+      - name: 运行单元测试并构建个人版 APK
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assemblePersonal
 
       - name: 附上许可证、对应源码链接和 APK 校验值
         run: |
           mkdir -p build/artifact
-          cp LICENSE app/build/outputs/apk/trial/*.apk build/artifact/
+          cp LICENSE build/artifact/
+          cp app/build/outputs/apk/personal/*.apk build/artifact/AukDialer-personal.apk
           cd build/artifact
           echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > SOURCE.txt
           sha256sum *.apk | tee SHA256SUMS
 
       - uses: actions/upload-artifact@v6
         with:
-          name: AukDialer-trial
+          name: AukDialer-personal
           path: build/artifact/
           if-no-files-found: error
           compression-level: 0

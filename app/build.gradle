@@ -98,6 +98,13 @@ android {
             versionNameSuffix = "-test"
             buildConfigField "boolean", "TRIAL", "true"
         }
+        // This fork's everyday build can coexist with both upstream and the trial app.
+        personal {
+            initWith buildTypes.getByName('release')
+            applicationIdSuffix = ".personal"
+            signingConfig = hasReleaseKey ? signingConfigs.getByName('release') : signingConfigs.getByName('debug')
+            matchingFallbacks = ['release']
+        }
     }
 
     compileOptions {
@@ -118,6 +125,9 @@ android {
 
     // The trial build carries the debug tools, which live in the debug source set.
     sourceSets {
+        personal {
+            kotlin.srcDirs += 'src/release/java'
+        }
         trial {
             kotlin.srcDirs += 'src/debug/java'
             manifest.srcFile 'src/debug/AndroidManifest.xml'
@@ -169,6 +179,14 @@ android {
     splits {
         abi {
             enable = false
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType('personal')) { variant ->
+        variant.outputs.each { output ->
+            output.versionName.set(baseVersionName.tokenize('-').first())
         }
     }
 }
