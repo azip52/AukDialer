@@ -1,0 +1,19 @@
+unicode_to_hanyu_pinyin.txt is the unmodified pinyin4j (Li Min) dictionary
+distributed with Emerald Dialer 1.0.23.
+
+Source
+https://github.com/HenriDellal/emerald-dialer/blob/e21ad030af4369acb05529eb6432794b0a631f26/app/src/main/assets/pinyindb/unicode_to_hanyu_pinyin.txt
+https://sourceforge.net/projects/pinyin4j/
+
+pinyin4j is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+pinyin4j is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+This distribution uses GNU GPL version 3. See LICENSE in the source tree
+or https://www.gnu.org/licenses/gpl-3.0.html for the license text.

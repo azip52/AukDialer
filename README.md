@@ -32,7 +32,7 @@
 
 - **Customizable call screen**: animated, plain, gradient or photo backgrounds, and four ways to answer.
 - **Call recording** through Shizuku.
-- **T9 search**, filterable call history, encrypted private contacts and call blocking.
+- **T9 search** with offline Chinese pinyin, filterable call history, encrypted private contacts and call blocking.
 - **Customizable from end to end**: Material You colors or 20 colors of your choice, and the **app icon** on your home screen can take the same color. AMOLED mode, 11 avatar shapes, Material 3 Expressive design.
 - **Edge to edge mode**, optional: the app draws under the status and navigation bars, and the header folds away as you scroll to leave all the room to the content.
 - **Adjustable vibrations**, one by one, with a live preview.
@@ -42,6 +42,21 @@
 > **Visual voicemail** is experimental: it has only been tested with one French carrier, and support for other carriers will depend on feedback from the community.
 
 ---
+
+## Pinyin dialing
+
+With T9 dialing enabled, type initials, full syllables or a mix on the dial pad.
+For 张三, try `97` (ZS), `94264726` (ZHANGSAN) or `9726` (Z + SAN).
+You can also start at 三 with `726`. Names, nicknames and companies are indexed
+on the device. Characters with several readings match any reading in the dictionary.
+
+### Test APK
+
+Each push to `main` runs the unit tests and uploads **AukDialer-trial** in
+[GitHub Actions](../../actions/workflows/build-apk.yml). You can also run the workflow manually.
+The test app (`auk.dialer.vroot.test`) can be installed alongside the regular app.
+Each clean runner generates a debug signing key, so upgrading between CI builds may
+require uninstalling the previous test app, which removes its local data.
 
 ## 🧪 Why an alpha?
 
@@ -99,3 +114,7 @@ And if you feel like giving something back, you can, entirely optional:
 ## 📄 License
 
 GPL v3. See [LICENSE](LICENSE). Based on the GPL v3 code of Rivo by [Grinch_ (user-grinch)](https://github.com/user-grinch).
+
+The pinyin matching approach was inspired by [Emerald Dialer](https://github.com/HenriDellal/emerald-dialer)
+and handsomezhou's PinyinSearch. This fork uses the unmodified pinyin4j dictionary
+from Emerald Dialer. See the [dictionary notice](app/src/main/resources/pinyindb/NOTICE.txt).
