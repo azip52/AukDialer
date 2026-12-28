@@ -38,6 +38,21 @@ class CallHandlingTest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
+    fun onlyConfirmedBuiltInDevicesCanCompleteAHandsetSwitchEarly() {
+        val speaker = CallAudioState.ROUTE_SPEAKER
+        val ear = CallAudioState.ROUTE_EARPIECE
+        val mask = speaker or ear
+        assertEquals(speaker, confirmedBuiltInRoute(speaker, CallEndpoint.TYPE_SPEAKER, mask))
+        assertEquals(ear, confirmedBuiltInRoute(ear, CallEndpoint.TYPE_EARPIECE, mask))
+        assertNull(confirmedBuiltInRoute(null, CallEndpoint.TYPE_SPEAKER, mask))
+        assertNull(confirmedBuiltInRoute(speaker, CallEndpoint.TYPE_EARPIECE, mask))
+        assertNull(confirmedBuiltInRoute(ear, CallEndpoint.TYPE_EARPIECE, speaker))
+        assertNull(confirmedBuiltInRoute(speaker, CallEndpoint.TYPE_SPEAKER, mask or CallAudioState.ROUTE_BLUETOOTH))
+        assertNull(confirmedBuiltInRoute(CallAudioState.ROUTE_WIRED_HEADSET, CallEndpoint.TYPE_WIRED_HEADSET, mask))
+    }
+
+    @Test
     fun repeatedAudioAndNotificationUpdatesReuseOneBackgroundLookup() = runBlocking {
         val owner = Thread.currentThread()
         val ready = CompletableDeferred<Unit>()

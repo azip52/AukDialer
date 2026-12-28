@@ -26,6 +26,16 @@ internal fun endpointType(route: Int): Int? = when (route) {
     else -> null
 }
 
+// An endpoint *change* is a confirmation. Do not infer success from a request or its return.
+// The three-argument CallAudioState constructor cannot preserve a Bluetooth device list.
+@Suppress("DEPRECATION")
+@RequiresApi(34)
+internal fun confirmedBuiltInRoute(pending: Int?, endpoint: Int, supported: Int): Int? {
+    if (pending != CallAudioState.ROUTE_SPEAKER && pending != CallAudioState.ROUTE_EARPIECE) return null
+    if (supported and CallAudioState.ROUTE_BLUETOOTH != 0 || supported and pending == 0) return null
+    return pending.takeIf { endpointType(it) == endpoint }
+}
+
 /** Owned by a single InCallService. Telecom callbacks and requests all run on the main thread. */
 internal class CallAudioRouter(
     private val service: InCallService,
@@ -43,6 +53,17 @@ internal class CallAudioRouter(
     @RequiresApi(34)
     fun devicesChanged(devices: List<CallEndpoint>) {
         endpoints = devices.toList()
+    }
+
+    @Suppress("DEPRECATION")
+    @RequiresApi(34)
+    fun endpointChanged(endpoint: CallEndpoint, previous: CallAudioState?): CallAudioState? {
+        val request = pending ?: return null
+        val state = previous ?: return null
+        val route = confirmedBuiltInRoute(request.route, endpoint.endpointType, state.supportedRouteMask)
+            ?: return null
+        Journal.note { "audio switch: endpoint changed after ${request.elapsed()} ms" }
+        return CallAudioState(state.isMuted, route, state.supportedRouteMask)
     }
 
     fun switchTo(route: Int) {
@@ -72,7 +93,7 @@ internal class CallAudioRouter(
                 endpoint, service.mainExecutor,
                 object : OutcomeReceiver<Void, CallEndpointException> {
                     override fun onResult(result: Void?) {
-                        // Audio state is authoritative for the controls, including mute and Bluetooth.
+                        // Wait for an actual device or audio-state callback before changing the UI.
                         Journal.note { "audio switch: endpoint accepted after ${request.elapsed()} ms" }
                     }
 
