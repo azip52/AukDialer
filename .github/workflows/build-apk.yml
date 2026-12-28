@@ -28,14 +28,19 @@ jobs:
 
       # The trial variant uses a separate app ID and the Android debug key on a clean runner.
       - name: Run unit tests and assemble the trial APK
-        run: ./gradlew --no-daemon :app:testTrialUnitTest :app:assembleTrial
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleTrial
 
-      - name: Record APK checksum
-        run: sha256sum app/build/outputs/apk/trial/*.apk
+      - name: Include license, corresponding source link and APK checksum
+        run: |
+          mkdir -p build/artifact
+          cp LICENSE app/build/outputs/apk/trial/*.apk build/artifact/
+          cd build/artifact
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > SOURCE.txt
+          sha256sum *.apk | tee SHA256SUMS
 
       - uses: actions/upload-artifact@v6
         with:
           name: AukDialer-trial
-          path: app/build/outputs/apk/trial/*.apk
+          path: build/artifact/
           if-no-files-found: error
           compression-level: 0
