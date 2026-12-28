@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -36,6 +37,7 @@ import org.koin.compose.koinInject
 @Composable
 fun VoicemailDebugMenu(onChanged: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val contactsRepo = koinInject<IContactsRepository>()
     val voicemailRepo = koinInject<IVoicemailRepository>()
     val scope = rememberCoroutineScope()
@@ -113,9 +115,9 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
                         VoicemailInjector.restoreDeleted(context)
                     }
                     val message = if (restored > 0) {
-                        context.getString(R.string.debug_vvm_restored, restored)
+                        resources.getString(R.string.debug_vvm_restored, restored)
                     } else {
-                        context.getString(R.string.debug_vvm_nothing)
+                        resources.getString(R.string.debug_vvm_nothing)
                     }
                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     onChanged()
@@ -156,7 +158,7 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
                         voicemailRepo.requestProvisioning()
                     }
                     val summary = outcome.joinToString("\n") {
-                        "${it.carrierName.ifBlank { context.getString(R.string.debug_vvm_sub, it.subscriptionId) }}: ${it.message}"
+                        "${it.carrierName.ifBlank { resources.getString(R.string.debug_vvm_sub, it.subscriptionId) }}: ${it.message}"
                     }
                     if (summary.isNotBlank()) {
                         Toast.makeText(context, summary, Toast.LENGTH_LONG).show()

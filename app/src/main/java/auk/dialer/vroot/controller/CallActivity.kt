@@ -400,7 +400,8 @@ class CallActivity : ComponentActivity() {
         setShowWhenLocked(false)
         setTurnScreenOn(false)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        finishAndRemoveTask()
+        // Let Android retire this single-task screen once its exit transition completes.
+        finish()
     }
 
     private fun turnScreenOnAndShowWhileLocked() {

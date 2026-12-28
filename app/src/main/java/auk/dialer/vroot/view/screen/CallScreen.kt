@@ -187,6 +187,7 @@ fun ExpressiveCallScreen(
         else -> stringResource(R.string.call_forwarded)
     }
     val isMuted = audioState?.isMuted ?: false
+    val audioRouteChanging by CallService.audioRouteChanging.collectAsState()
 
     var callDuration by remember(initialConnectTime) {
         mutableLongStateOf(
@@ -654,6 +655,7 @@ fun ExpressiveCallScreen(
             },
             order = callButtonOrder,
             showAction = callButtonsShowAction,
+            audioRouteChanging = audioRouteChanging,
             audioActionRoute = audioState?.takeIf { !hasBluetooth }?.let(CallService::nextAudioRoute)
         )
     }

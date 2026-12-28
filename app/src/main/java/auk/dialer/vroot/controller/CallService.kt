@@ -26,10 +26,13 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
 import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
+import android.telecom.PhoneAccountHandle
 import android.telecom.VideoProfile
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import auk.dialer.vroot.R
@@ -49,6 +52,7 @@ import auk.dialer.vroot.controller.util.callerLabel
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
@@ -89,6 +93,16 @@ class CallService : InCallService() {
     // only changes from the app's settings.
     private val callScreenComponent by lazy { launcherIconManager.callScreenComponent() }
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val audioRouter = CallAudioRouter(this, serviceScope) {
+        if (instance === this) _audioRouteChanging.value = it
+    }
+
+    private data class CallerKey(val call: Call, val number: String, val account: PhoneAccountHandle?, val presentation: Int)
+    private data class CallerInfo(val contact: Contact?, val photo: Bitmap?, val sim: String?, val tag: String?)
+    private val callers = NotificationLookup<CallerKey, CallerInfo>(serviceScope)
+    private var foregroundId = 0
+    private var foregroundTypes = 0
+
     private var redialCount = 0
     // The number being redialled: its new calls are attempts of the same series, not a fresh start.
     private var redialNumber: String? = null
@@ -116,7 +130,7 @@ class CallService : InCallService() {
                 @Suppress("DEPRECATION")
                 callAudioState
             },
-            setRoute = { setAudioRoute(it) }
+            setRoute = audioRouter::switchTo
         )
     }
 
@@ -164,6 +178,8 @@ class CallService : InCallService() {
 
         private val _audioState = MutableStateFlow<CallAudioState?>(null)
         val audioState = _audioState.asStateFlow()
+        private val _audioRouteChanging = MutableStateFlow(false)
+        val audioRouteChanging = _audioRouteChanging.asStateFlow()
 
         val isActivityVisible = MutableStateFlow(false)
 
@@ -229,19 +245,10 @@ class CallService : InCallService() {
             }
         }
 
-        /**
-         * Still on the CallAudioState route API rather than the CallEndpoint
-         * one that replaced it in Android 14. The two describe the audio
-         * devices differently, a bitmask against a list of endpoints, so
-         * supporting both means carrying both models for the Android 12 and 13
-         * devices this app still targets. Worth doing, but as its own change:
-         * everything here is on the live-call path.
-         */
-        @Suppress("DEPRECATION")
         fun setAudioRoute(route: Int) {
             Journal.note { "app: asks for ${routes(route)}, picked by the user" }
             instance?.proximityRouteSwitcher?.onUserRouteChange()
-            instance?.setAudioRoute(route)
+            if (route != _audioState.value?.route) instance?.audioRouter?.switchTo(route)
         }
 
         @Suppress("DEPRECATION")
@@ -257,7 +264,7 @@ class CallService : InCallService() {
             Journal.note { "app: audio button, from ${routes(current)} to ${routes(nextRoute)}" }
             if (nextRoute != current) {
                 instance?.proximityRouteSwitcher?.onUserRouteChange()
-                instance?.setAudioRoute(nextRoute)
+                instance?.audioRouter?.switchTo(nextRoute)
             }
         }
 
@@ -316,6 +323,7 @@ class CallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        _audioRouteChanging.value = false
         Journal.note { "call service: started" }
         Journal.follow(FOLLOWED, true)
         callBubble.watch()
@@ -350,6 +358,9 @@ class CallService : InCallService() {
             super.onDetailsChanged(call, details)
             Journal.note { "${callName(call)}: details now ${callKind(this@CallService, preferenceManager, call)}" }
             updateForwarding(call)
+            if (_currentCallSession.value?.call === call && foregroundId != 0 &&
+                callerKey(call) != displayedCaller
+            ) updateNotification(call)
         }
 
         override fun onConnectionEvent(call: Call, event: String?, extras: Bundle?) {
@@ -389,8 +400,7 @@ class CallService : InCallService() {
 
                 val remaining = getCalls()?.filter { it.currentState != Call.STATE_DISCONNECTED } ?: emptyList()
                 if (remaining.isEmpty()) {
-                    removeForeground()
-                    cancelNotification()
+                    endCallNotification()
                 }
             } else {
                 updateNotification(call)
@@ -693,8 +703,16 @@ class CallService : InCallService() {
         }
     }
 
-    private fun removeForeground() {
+    private fun endCallNotification() {
+        callers.clear()
+        displayedCaller = null
+        audioRouter.reset()
+        // Both DISCONNECTED and onCallRemoved can describe the last call.
+        if (foregroundId == 0) return
+        foregroundId = 0
+        foregroundTypes = 0
         stopForeground(STOP_FOREGROUND_REMOVE)
+        cancelNotification()
     }
 
     override fun onCallAdded(call: Call) {
@@ -838,11 +856,15 @@ class CallService : InCallService() {
         val calls = getCalls() ?: emptyList()
         if (calls.isEmpty()) {
             CallRecorder.stop()
-            removeForeground()
-            cancelNotification()
+            endCallNotification()
         } else {
             _currentCallSession.value?.call?.let { updateNotification(it) }
         }
+    }
+
+    @RequiresApi(34)
+    override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
+        audioRouter.devicesChanged(availableEndpoints)
     }
 
     // OVERRIDE_DEPRECATION as well: the framework method this overrides is
@@ -852,6 +874,7 @@ class CallService : InCallService() {
         super.onCallAudioStateChanged(audioState)
         Journal.note { "audio: ${audioState(audioState)}" }
         _audioState.value = audioState
+        audioRouter.confirmed(audioState?.route)
         proximityRouteSwitcher.onAudioStateChange()
         _currentCallSession.value?.call?.let { updateNotification(it) }
     }
@@ -877,45 +900,64 @@ class CallService : InCallService() {
         return super.onStartCommand(intent, flags, startId)
     }
 
+    private var displayedCaller: CallerKey? = null
+
+    private fun callerKey(call: Call): CallerKey {
+        val details = call.details
+        return CallerKey(call, details.handle?.schemeSpecificPart.orEmpty(), details.accountHandle, details.handlePresentation)
+    }
+
+    private fun loadCaller(key: CallerKey, details: Call.Details): CallerInfo {
+        val contact = key.number.takeIf { it.isNotEmpty() }?.let {
+            runCatching { contactsRepository.getContactByNumber(it) }
+                .noted { "call notification: finding the contact" }.getOrNull()
+        }
+        val photo = runCatching {
+            val privacy = PrivacyMask.of(this, preferenceManager)
+            getContactBitmap(privacy.photo(contact?.photoUri))
+        }.noted { "call notification: loading the photo" }.getOrNull()
+        val sim = runCatching {
+            SimBadges.forCall(this, preferenceManager, details)?.let { SimBadges.label(this, it) }
+        }.noted { "call notification: identifying the SIM" }.getOrNull()
+        val tag = if (contact == null && key.number.isNotEmpty()) {
+            runCatching { numberTags.find(key.number)?.label }.noted { "call notification" }.getOrNull()
+        } else null
+        return CallerInfo(contact, photo, sim, tag)
+    }
+
     private fun updateNotification(call: Call) {
         val isRinging = call.currentState == Call.STATE_RINGING
-        if (isRinging && choosingWhereToRing) return
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            getString(R.string.notif_channel_calls),
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            setSound(null, null)
-            enableVibration(false)
-        }
-        notificationManager.createNotificationChannel(channel)
-        notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-
-        val handle = call.details.handle
-        val number = handle?.schemeSpecificPart ?: ""
-
-        val contact = if (number.isNotEmpty()) {
-            try {
-                contactsRepository.getContactByNumber(number)
-            } catch (e: Exception) {
-                Journal.failed(e) { "call notification: finding the contact" }
-                null
+        if (call.currentState == Call.STATE_DISCONNECTED || (isRinging && choosingWhereToRing)) return
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        if (foregroundId == 0) {
+            val channel = NotificationChannel(
+                CHANNEL_ID, getString(R.string.notif_channel_calls), NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                setSound(null, null)
+                enableVibration(false)
             }
-        } else null
-
-        val privacy = PrivacyMask.of(this, preferenceManager)
-        val contactName = when {
-            contact != null -> privacy.name(contact.name)
-            else -> callerLabel(this, call.details) ?: withNumberTag(privacy.number(number), number, privacy)
+            notificationManager.createNotificationChannel(channel)
+            notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         }
 
-        val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
+        // Post immediately. Binder lookups and photo decoding must not delay the incoming screen.
+        val key = callerKey(call)
+        displayedCaller = key
+        val details = call.details
+        val number = key.number
+        val info = callers.getOrLoad(key, { loadCaller(key, details) }) {
+            if (_currentCallSession.value?.call === call && callerKey(call) == key) {
+                updateNotification(call)
+            }
+        }
+        val privacy = PrivacyMask.of(this, preferenceManager)
+        val contact = info?.contact
+        val contactName = contact?.let { privacy.name(it.name) } ?: callerLabel(this, details)
+            ?: (privacy.number(number) + (info?.tag?.let { " · " + privacy.text(it) } ?: ""))
+        val contactPhoto = info?.photo?.takeUnless { privacy.enabled }
+        val simLabel = info?.sim
 
-        val simLabel = simLabelFor(call)
-        
         val fullScreenIntent = Intent().setComponent(callScreenComponent).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
@@ -1022,17 +1064,27 @@ class CallService : InCallService() {
         val notification = builder.build()
         val id = if (isRinging && systemOpensCallScreen) RINGING_NOTIFICATION_ID else NOTIFICATION_ID
         val phoneCall = ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
-        if (CallRecorder.usesMicrophone() && CallRecorder.hasPermission(this)) {
-            // Android grants the microphone type only while the app is in sight, as when the user
-            // taps record on the call screen; a recording started out of sight goes on without it.
-            try {
-                startForeground(id, notification, phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-                return
-            } catch (e: SecurityException) {
-                Journal.failed(e) { "call notification: keeping the microphone in the background" }
-            }
+        val types = if (Build.VERSION.SDK_INT >= 30 && CallRecorder.usesMicrophone() && CallRecorder.hasPermission(this)) {
+            phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        } else phoneCall
+        // Updating the same notification does not require another foreground service transition.
+        val canNotify = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (foregroundId == id && foregroundTypes == types && canNotify) {
+            notificationManager.notify(id, notification)
+            return
         }
-        startForeground(id, notification, phoneCall)
+        try {
+            startForeground(id, notification, types)
+            foregroundTypes = types
+        } catch (e: SecurityException) {
+            if (types == phoneCall) throw e
+            // A recording started out of sight may lack permission for the microphone service type.
+            Journal.failed(e) { "call notification: keeping the microphone in the background" }
+            startForeground(id, notification, phoneCall)
+            foregroundTypes = phoneCall
+        }
+        foregroundId = id
     }
 
     private fun cancelNotification() {
@@ -1048,6 +1100,8 @@ class CallService : InCallService() {
         flipToSilence.stop()
         proximityRouteSwitcher.stop()
         CallRecorder.stop()
+        callers.clear()
+        audioRouter.reset()
         if (instance == this) instance = null
         _ringingInBubble.value = null
         serviceScope.cancel()

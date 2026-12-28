@@ -467,6 +467,7 @@
              It stays in Recents during the call, and finishAndRemoveTask drops it when the call ends. -->
         <activity
             android:name=".controller.CallActivity"
+            android:autoRemoveFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.call"

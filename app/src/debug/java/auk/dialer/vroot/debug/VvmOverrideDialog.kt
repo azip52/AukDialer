@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,7 @@ fun VvmOverrideDialog(
     onApplied: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val existing = remember { firstStoredOverride(context) }
     var destination by remember { mutableStateOf(existing?.destinationNumber ?: "") }
     var port by remember { mutableStateOf(existing?.portNumber?.takeIf { it > 0 }?.toString() ?: "") }
@@ -79,9 +81,9 @@ fun VvmOverrideDialog(
                     onDismiss()
                     onApplied(
                         if (subs.isEmpty()) {
-                            context.getString(R.string.debug_vvm_no_sim)
+                            resources.getString(R.string.debug_vvm_no_sim)
                         } else {
-                            context.getString(R.string.debug_vvm_saved, subs.size)
+                            resources.getString(R.string.debug_vvm_saved, subs.size)
                         }
                     )
                 }
@@ -92,7 +94,7 @@ fun VvmOverrideDialog(
                 onClick = {
                     activeSubscriptionIds(context).forEach { VvmConfigOverride.clear(context, it) }
                     onDismiss()
-                    onApplied(context.getString(R.string.debug_vvm_cleared))
+                    onApplied(resources.getString(R.string.debug_vvm_cleared))
                 }
             ) { Text(stringResource(R.string.action_clear)) }
         }
