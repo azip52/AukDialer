@@ -161,6 +161,12 @@
             </intent-filter>
         </activity>
 
+        <!-- What only the app's own notifications may ask, such as calling back: closed to other apps. -->
+        <activity-alias
+            android:name=".OwnRequest"
+            android:targetActivity=".MainActivity"
+            android:exported="false" />
+
         <!-- Launcher icon colours. Exactly one alias is enabled at a time,
              switched by LauncherIconManager. -->
         <activity-alias
@@ -467,7 +473,6 @@
              It stays in Recents during the call, and finishAndRemoveTask drops it when the call ends. -->
         <activity
             android:name=".controller.CallActivity"
-            android:autoRemoveFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.call"

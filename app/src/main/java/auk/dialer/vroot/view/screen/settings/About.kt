@@ -167,7 +167,7 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                     headline = stringResource(R.string.about_check_updates),
                     supporting = stringResource(R.string.about_current_version, appInfo.first),
                     leadingIcon = Icons.Outlined.SystemUpdate,
-                    onClick = { openLink(context, "$GITHUB_URL/actions/workflows/build-apk.yml") }
+                    onClick = { openLink(context, "$GITHUB_URL/releases") }
                 )
             }
 

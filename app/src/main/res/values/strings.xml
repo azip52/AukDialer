@@ -169,6 +169,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Private</string>
     <string name="contact_move_failed">Contact not moved: it is still in the private contacts</string>
+    <string name="no_app_for_it">No app on this phone can open this</string>
     <string name="contact_move_to_storage">Move to storage</string>
     <string name="contact_move_private_storage_title">Private storage</string>
     <string name="contact_move_private_storage_supporting">App-only storage</string>
@@ -735,7 +736,7 @@
     <string name="settings_call_background_style_bubbles">Bubbles</string>
     <string name="settings_call_background_style_aurora">Aurora</string>
     <string name="settings_call_background_style_choose">Choose</string>
-    <string name="settings_call_background_preview_caller">Alice Martin</string>
+    <string name="settings_call_background_preview_caller" translatable="false">Alice Martin</string>
     <string name="settings_call_background_style_plain">Plain</string>
     <string name="settings_call_background_style_gradient">Gradient</string>
     <string name="settings_call_background_style_photo">Contact photo</string>

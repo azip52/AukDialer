@@ -16,11 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.activeSims
 import auk.dialer.vroot.controller.vvm.VvmConfigOverride
 
@@ -41,22 +38,24 @@ fun VvmOverrideDialog(
     onApplied: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val existing = remember { firstStoredOverride(context) }
     var destination by remember { mutableStateOf(existing?.destinationNumber ?: "") }
     var port by remember { mutableStateOf(existing?.portNumber?.takeIf { it > 0 }?.toString() ?: "") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.debug_vvm_config)) },
+        title = { Text("Carrier voicemail config") },
         text = {
             Column {
-                Text(stringResource(R.string.debug_vvm_config_hint))
+                Text(
+                    "Used only when the phone carries no voicemail config for the SIM. " +
+                        "Leave the port empty unless the carrier sends binary SMS."
+                )
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = destination,
                     onValueChange = { destination = it },
-                    label = { Text(stringResource(R.string.debug_vvm_number)) },
+                    label = { Text("Destination number") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
@@ -64,7 +63,7 @@ fun VvmOverrideDialog(
                 OutlinedTextField(
                     value = port,
                     onValueChange = { input -> port = input.filter { it.isDigit() } },
-                    label = { Text(stringResource(R.string.debug_vvm_port)) },
+                    label = { Text("Port (optional)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -81,22 +80,22 @@ fun VvmOverrideDialog(
                     onDismiss()
                     onApplied(
                         if (subs.isEmpty()) {
-                            resources.getString(R.string.debug_vvm_no_sim)
+                            "No active SIM to apply it to"
                         } else {
-                            resources.getString(R.string.debug_vvm_saved, subs.size)
+                            "Saved for ${subs.size} SIM(s), asking the carrier"
                         }
                     )
                 }
-            ) { Text(stringResource(R.string.debug_vvm_save)) }
+            ) { Text("Save and test") }
         },
         dismissButton = {
             TextButton(
                 onClick = {
                     activeSubscriptionIds(context).forEach { VvmConfigOverride.clear(context, it) }
                     onDismiss()
-                    onApplied(resources.getString(R.string.debug_vvm_cleared))
+                    onApplied("Override cleared")
                 }
-            ) { Text(stringResource(R.string.action_clear)) }
+            ) { Text("Clear") }
         }
     )
 }

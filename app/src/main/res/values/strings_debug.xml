@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Seen only in debug and test versions: in English and French, no other translation is needed. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="trial_badge">TEST</string>
     <string name="settings_debug_simulate_call_number_label">Caller number or text</string>
     <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
     <string name="debug_only_badge">DEBUG</string>
@@ -33,32 +35,4 @@
     <string name="settings_debug_journal">Copy the journal</string>
     <string name="settings_debug_journal_supporting">What the app and the phone did, without names or numbers. It folds by itself once pasted on GitHub</string>
     <string name="settings_debug_journal_copied">Journal copied</string>
-
-    <string name="debug_vvm_config">Carrier voicemail config</string>
-    <string name="debug_vvm_config_hint">Used only when the phone carries no voicemail config for the SIM. Leave the port empty unless the carrier sends binary SMS.</string>
-    <string name="debug_vvm_number">Destination number</string>
-    <string name="debug_vvm_port">Port (optional)</string>
-    <string name="debug_vvm_save">Save and test</string>
-    <string name="debug_vvm_no_sim">No active SIM to apply it to</string>
-    <string name="debug_vvm_saved">Saved for %1$d SIM(s), asking the carrier</string>
-    <string name="debug_vvm_cleared">Override cleared</string>
-    <string name="debug_vvm_tools">Debug tools</string>
-    <string name="debug_vvm_one">Add 1 voicemail</string>
-    <string name="debug_vvm_notify">Post new-voicemail notification</string>
-    <string name="debug_vvm_five">Add 5 voicemails</string>
-    <string name="debug_vvm_random">Add from a random contact</string>
-    <string name="debug_vvm_silent">Add one without audio</string>
-    <string name="debug_vvm_long">Add a 60s one</string>
-    <string name="debug_vvm_restore">Restore deleted rows</string>
-    <string name="debug_vvm_restored">Restored %1$d row(s)</string>
-    <string name="debug_vvm_nothing">Nothing to restore</string>
-    <string name="debug_vvm_delete">Delete all injected</string>
-    <string name="debug_vvm_sub">Subscription %1$d</string>
-    <string name="debug_vvm_line">Auk test line</string>
-    <string name="debug_vvm_sent">Sent to %1$s</string>
-    <string name="debug_vvm_unsupported">Unsupported protocol (%1$s)</string>
-    <string name="debug_vvm_no_destination">Carrier provided no destination number</string>
-    <string name="debug_vvm_no_permission">SMS permission not granted</string>
-    <string name="debug_vvm_no_service">Telephony service unavailable</string>
-    <string name="debug_vvm_send_error">Request failed (%1$s)</string>
 </resources>

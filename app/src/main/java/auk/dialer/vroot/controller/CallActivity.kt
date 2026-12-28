@@ -18,9 +18,9 @@ import android.telecom.CallAudioState
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.lifecycle.lifecycleScope
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -401,8 +401,7 @@ class CallActivity : ComponentActivity() {
         setShowWhenLocked(false)
         setTurnScreenOn(false)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        // Let Android retire this single-task screen once its exit transition completes.
-        finish()
+        finishAndRemoveTask()
     }
 
     private fun turnScreenOnAndShowWhileLocked() {

@@ -22,21 +22,6 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.db.HiddenCallDao
 import auk.dialer.vroot.modal.db.HiddenCallEntity
 
-// Resolve the SIM label from its account handle. A vendor-only column can invalidate the whole query.
-internal fun callHistoryProjection() = arrayOf(
-    CallLog.Calls._ID,
-    CallLog.Calls.NUMBER,
-    CallLog.Calls.CACHED_NAME,
-    CallLog.Calls.CACHED_PHOTO_URI,
-    CallLog.Calls.CACHED_LOOKUP_URI,
-    CallLog.Calls.TYPE,
-    CallLog.Calls.DATE,
-    CallLog.Calls.DURATION,
-    CallLog.Calls.NUMBER_PRESENTATION,
-    CallLog.Calls.PHONE_ACCOUNT_ID,
-    CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME
-)
-
 class CallLogRepository(
     private val contentResolver: ContentResolver,
     private val context: Context,
@@ -51,6 +36,30 @@ class CallLogRepository(
     companion object {
         /** [PreferenceManager.KEY_HIDDEN_CONTACT_CALLS] when those calls are kept out of the call log. */
         const val HIDDEN_CALLS_KEPT_OUT = 1
+        private const val SIM_LABEL = "phone_account_label"
+    }
+
+    // This extra column belongs to some manufacturers. Ask for the provider's column
+    // names once without loading any calls or sending an invalid projection on every refresh.
+    private val callColumns by lazy {
+        val columns = mutableListOf(
+            CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME,
+            CallLog.Calls.CACHED_PHOTO_URI, CallLog.Calls.CACHED_LOOKUP_URI,
+            CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION,
+            CallLog.Calls.PHONE_ACCOUNT_ID, CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,
+            CallLog.Calls.NUMBER_PRESENTATION
+        )
+        val hasLabel = try {
+            contentResolver.query(CallLog.Calls.CONTENT_URI, null, "0", null, null)
+                ?.use { it.getColumnIndex(SIM_LABEL) >= 0 } == true
+        } catch (e: IllegalArgumentException) {
+            // Some providers require an explicit projection or restrict the selection.
+            false
+        } catch (e: android.database.SQLException) {
+            false
+        }
+        if (hasLabel) columns.add(SIM_LABEL)
+        columns.toTypedArray()
     }
 
     override fun getCalls(): List<CallLogEntry> {
@@ -71,13 +80,8 @@ class CallLogRepository(
         synchronized(hiddenCallsLock) { fileHiddenCalls(keptOut) }
 
         try {
-            contentResolver.query(
-                CallLog.Calls.CONTENT_URI,
-                callHistoryProjection(),
-                null,
-                null,
-                "${CallLog.Calls.DATE} DESC"
-            )?.use { parseCursor(it, callLogs, contactMap) }
+            contentResolver.query(CallLog.Calls.CONTENT_URI, callColumns, null, null, "${CallLog.Calls.DATE} DESC")
+                ?.use { parseCursor(it, callLogs, contactMap) }
         } catch (e: Exception) {
             Journal.failed(e) { "call history" }
         }
@@ -229,6 +233,7 @@ class CallLogRepository(
         val durationIdx = cursor.getColumnIndex(CallLog.Calls.DURATION)
         val presentationIdx = cursor.getColumnIndex(CallLog.Calls.NUMBER_PRESENTATION)
 
+        val labelIdx = cursor.getColumnIndex(SIM_LABEL)
         val accountIdIdx = cursor.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
         val componentNameIdx = cursor.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
 
@@ -246,13 +251,17 @@ class CallLogRepository(
             val date = cursor.getLong(dateIdx)
             val duration = cursor.getLong(durationIdx)
             
-            val simLabel = if (accountIdIdx != -1 && componentNameIdx != -1) {
-                simLabel(cursor.getString(componentNameIdx), cursor.getString(accountIdIdx), simCache)
-            } else null
+            var simLabel = if (labelIdx != -1) cursor.getString(labelIdx) else null
             
             // REJECTED_TYPE is a call the user declined, not one the block list stopped.
             val isBlocked = type == CallLog.Calls.BLOCKED_TYPE
             
+            if (simLabel.isNullOrEmpty() && accountIdIdx != -1 && componentNameIdx != -1) {
+                simLabel = simLabel(cursor.getString(componentNameIdx), cursor.getString(accountIdIdx), simCache)
+            }
+
+            if (simLabel?.isEmpty() == true) simLabel = null
+
             val matchedContact = if (number.isEmpty()) null else contactMap[phoneLookupKey(number)]
             // A hidden contact's call shows its number alone, whatever name the system kept for it.
             val isHiddenContact = matchedContact?.isHidden == true

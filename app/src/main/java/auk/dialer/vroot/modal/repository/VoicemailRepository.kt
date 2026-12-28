@@ -1,6 +1,5 @@
 package auk.dialer.vroot.modal.repository
 
-import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.ContentUris
@@ -264,7 +263,7 @@ class VoicemailRepository(
                     config.subscriptionId,
                     config.carrierName,
                     true,
-                    context.getString(R.string.debug_vvm_sent, config.destinationNumber),
+                    "sent to ${config.destinationNumber}",
                 )
                 is VvmRequestSender.Result.Skipped -> VoicemailProbeResult(
                     config.subscriptionId,
@@ -276,7 +275,7 @@ class VoicemailRepository(
                     config.subscriptionId,
                     config.carrierName,
                     false,
-                    result.errorMessage.ifBlank { context.getString(R.string.debug_vvm_send_error, result.errorType) },
+                    "${result.errorType}: ${result.errorMessage}",
                 )
             }
         }

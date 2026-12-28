@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.StopCircle
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -94,7 +93,6 @@ fun CallActionButton(
     compact: Boolean = false,
     isDanger: Boolean = false,
     modifier: Modifier = Modifier,
-    busy: Boolean = false,
     onClick: () -> Unit
 ) {
     val view = LocalView.current
@@ -166,16 +164,12 @@ fun CallActionButton(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(iconSize), color = scheme.primary, strokeWidth = 2.dp)
-            } else {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                    tint = contentColor
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(iconSize),
+                tint = contentColor
+            )
             Spacer(modifier = Modifier.height(if (compact) 3.dp else 5.dp))
             val labelStyle = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
             // A label of one word that does not fit the button would be split in the middle
@@ -260,7 +254,6 @@ fun ActiveCallControls(
     // the audio button switches to, null when it opens a choice instead (Bluetooth).
     showAction: Boolean = false,
     audioActionRoute: Int? = null,
-    audioRouteChanging: Boolean = false,
     // For the settings preview: lets each button be dragged to another place, the dragged one's row
     // drawn over the other so the button can pass over it.
     buttonModifier: (CallButton) -> Modifier = { Modifier },
@@ -339,8 +332,6 @@ fun ActiveCallControls(
                     icon = callAudioRouteIcon(shownRoute),
                     isActive = audioActive,
                     label = callAudioRouteLabel(shownRoute),
-                    enabled = !audioRouteChanging,
-                    busy = audioRouteChanging,
                     compact = compact,
                     modifier = cell,
                     onClick = onAudioClick

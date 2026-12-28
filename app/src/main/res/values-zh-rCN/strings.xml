@@ -153,6 +153,7 @@
     <string name="content_desc_dialpad">拨号键盘</string>
     <string name="contact_filter_private">私密</string>
     <string name="contact_move_failed">移动失败，联系人仍在私密联系人列表中</string>
+    <string name="no_app_for_it">手机上没有可打开此内容的应用</string>
     <string name="contact_move_to_storage">移至其他存储位置</string>
     <string name="contact_move_private_storage_title">私密存储</string>
     <string name="contact_move_private_storage_supporting">仅此应用可访问</string>
@@ -661,7 +662,6 @@
     <string name="settings_call_background_style_bubbles">气泡</string>
     <string name="settings_call_background_style_aurora">极光</string>
     <string name="settings_call_background_style_choose">选择</string>
-    <string name="settings_call_background_preview_caller">林晓雨</string>
     <string name="settings_call_background_style_plain">纯色</string>
     <string name="settings_call_background_style_gradient">渐变</string>
     <string name="settings_call_background_style_photo">联系人照片</string>

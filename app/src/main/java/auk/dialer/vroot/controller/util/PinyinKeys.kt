@@ -3,7 +3,7 @@ package auk.dialer.vroot.controller.util
 /**
  * Each Han character can contribute either a whole syllable or its initial, in any of its
  * readings. A Latin word or digit run contributes its usual dial pad keys as a single unit.
- * As in Emerald Dialer, a search can start at any syllable and stop partway through the last.
+ * A search can start at any syllable and stop partway through the last.
  */
 internal class PinyinKeys private constructor(private val units: List<Array<String>>) {
     private val maxDigits = units.sumOf { choices -> choices.maxOfOrNull { it.length } ?: 0 }
@@ -29,44 +29,46 @@ internal class PinyinKeys private constructor(private val units: List<Array<Stri
     }
 
     companion object {
-        private fun isHan(c: Char) = c == '〇' || c in '\u4e00'..'\u9fff'
+        // Include supplementary ideographs (two UTF-16 units) and the GBK private-use
+        // characters in pinyin-data. Ordinary Latin contact lists never load the index.
+        private fun isHan(code: Int) = code == 0x3007 || code in 0x3400..0x4dbf ||
+            code in 0x4e00..0x9fff || code in 0xe815..0xe86f ||
+            code in 0xf900..0xfaff || code in 0x20000..0x323af
 
         fun from(text: String): PinyinKeys? {
-            if (text.none(::isHan)) return null
+            if (text.none { it.code >= 0x3007 }) return null
             val units = mutableListOf<Array<String>>()
+            var found = false
+            var start = 0
             var i = 0
             while (i < text.length) {
-                val c = text[i++]
-                if (isDialPadSeparator(c)) continue
-                if (isHan(c)) {
-                    // An unknown character breaks a match, but the next one can still start it.
-                    units.add(readings[c.code] ?: emptyArray())
-                } else {
-                    val start = i - 1
-                    while (i < text.length && !isHan(text[i]) && !isDialPadSeparator(text[i])) i++
-                    units.add(arrayOf(dialPadKeys(text.substring(start, i))))
+                val code = text.codePointAt(i)
+                val han = isHan(code)
+                val next = i + Character.charCount(code)
+                if (han || isDialPadSeparator(text[i])) {
+                    if (start < i) units.add(arrayOf(dialPadKeys(text.substring(start, i))))
+                    if (han) {
+                        found = true
+                        // An unlisted character breaks the current match.
+                        units.add(readings[code] ?: emptyArray())
+                    }
+                    start = next
                 }
+                i = next
             }
+            if (!found) return null
+            if (start < i) units.add(arrayOf(dialPadKeys(text.substring(start, i))))
             return PinyinKeys(units)
         }
 
-        // Only load the offline pinyin4j table for contact lists containing Han characters.
-        // Share choices for homophones across the whole address book.
+        // Each line pairs all possible spellings with the characters sharing them.
         private val readings by lazy {
-            val table = arrayOfNulls<Array<String>>(0xa000)
-            val shared = mutableMapOf<String, Array<String>>()
-            val stream = PinyinKeys::class.java.getResourceAsStream("/pinyindb/unicode_to_hanyu_pinyin.txt")
-            stream?.bufferedReader()?.forEachLine { line ->
-                val code = line.substringBefore(' ').toInt(16)
-                val record = line.substringAfter('(').substringBefore(')')
-                if (record != "none0") {
-                    table[code] = shared.getOrPut(record) {
-                        // Ignore tones and marks such as the colon in "lu:3" (ü, u and v share 8).
-                        record.split(',').flatMap { reading ->
-                            val keys = dialPadKeys(reading.filter { it in 'a'..'z' })
-                            listOf(keys, keys.take(1))
-                        }.distinct().toTypedArray()
-                    }
+            val table = HashMap<Int, Array<String>>()
+            PinyinKeys::class.java.getResourceAsStream("/pinyin/keys.txt")?.bufferedReader()?.useLines { lines ->
+                for (line in lines) {
+                    val choices = line.substringBefore(' ').split(',')
+                        .flatMap { listOf(it, it.take(1)) }.distinct().toTypedArray()
+                    line.substringAfter(' ').codePoints().forEach { code -> table[code] = choices }
                 }
             }
             table

@@ -1,5 +1,5 @@
-name: "问题反馈"
-description: "说明遇到的问题、复现步骤和设备环境"
+name: "Bug Report"
+description: "Something's broken? Let us know what went wrong"
 title: "[BUG] "
 labels: ["bug"]
 type: bug
@@ -7,53 +7,53 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢反馈。请描述实际现象和预期结果，代码修改方案交给维护者处理。
+        Thank you for taking the time to report this problem! Describe it simply, without proposing code changes: the maintainer takes care of that.
 
-        多个相关问题可以合并到一份报告中。分享截图前，请在设置中开启**截图模式**并检查个人信息。
+        Lots of bugs to report? Open **a single** report with the full list. Before taking a screenshot, turn on **Screenshot mode** (Settings) to hide your contacts.
   - type: checkboxes
     id: checklist
     attributes:
-      label: "提交前确认"
+      label: "Before you report"
       options:
-        - label: "我已确认没有相同的问题报告。"
+        - label: "I have checked that no identical report already exists."
           required: true
   - type: textarea
     id: description
     attributes:
-      label: "发生了什么？"
-      description: "请说明实际和预期结果。通话问题请注明来电或去电、是否使用蓝牙或车载设备。拼音问题请提供虚构姓名和按键序列。"
+      label: "What happens?"
+      description: "What you see, and what you expected instead. For a call, say whether it was incoming or outgoing, and over Bluetooth or in a car."
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: "如何复现？"
+      label: "How to reproduce it?"
       placeholder: |
-        1. 锁定手机。
-        2. 有人打来电话。
+        1. I lock the phone.
+        2. Someone calls me.
   - type: textarea
     id: screenshots
     attributes:
-      label: "截图"
-      description: "将已隐藏个人信息的截图拖到这里。"
+      label: "Screenshots"
+      description: "Drag and drop your images here."
   - type: input
     id: device
     attributes:
-      label: "手机型号和 Android 版本"
-      placeholder: "例如 Pixel 9，Android 16"
+      label: "Phone and Android version"
+      placeholder: "E.g.: Pixel 9, Android 16"
     validations:
       required: true
   - type: input
     id: app-version
     attributes:
-      label: "AukDialer 版本"
-      description: "设置 → 关于 AukDialer"
-      placeholder: "例如 0.9.8-alpha-test"
+      label: "AukDialer version"
+      description: "Settings → About AukDialer"
+      placeholder: "E.g.: 0.9.0-alpha"
     validations:
       required: true
   - type: textarea
     id: voicemail-diagnostics
     attributes:
-      label: "语音信箱诊断信息（如有需要）"
-      description: "仅适用于可视语音信箱问题。请在“设置 → 语音信箱 → 复制诊断信息”中获取，提交前检查隐私。"
+      label: "Voicemail diagnostics (if needed)"
+      description: "Only for a visual voicemail problem: Settings → Voicemail → Copy diagnostics."
       render: text

@@ -1,6 +1,5 @@
 package auk.dialer.vroot.controller.vvm
 
-import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.content.pm.PackageManager
@@ -66,25 +65,24 @@ object VvmRequestSender {
 
     private fun send(context: Context, config: VvmCarrierConfig, body: String): Result {
         if (!config.isSupported) {
-            val protocol = config.vvmType.ifBlank { context.getString(R.string.label_unknown) }
-            return Result.Skipped(context.getString(R.string.debug_vvm_unsupported, protocol))
+            return Result.Skipped("protocol ${config.vvmType.ifBlank { "<none>" }} not supported")
         }
         if (config.destinationNumber.isBlank()) {
-            return Result.Skipped(context.getString(R.string.debug_vvm_no_destination))
+            return Result.Skipped("carrier declares no destination number")
         }
         if (context.checkSelfPermission(SEND_SMS_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
-            return Result.Skipped(context.getString(R.string.debug_vvm_no_permission))
+            return Result.Skipped("SEND_SMS not granted")
         }
         return try {
             context.getSystemService(TelephonyManager::class.java)
                 ?.createForSubscriptionId(config.subscriptionId)
                 ?.sendVisualVoicemailSms(config.destinationNumber, config.portNumber, body, null)
-                ?: return Result.Failed("NoTelephony", context.getString(R.string.debug_vvm_no_service))
+                ?: return Result.Failed("NoTelephony", "TelephonyManager unavailable")
             Journal.note { "voicemail: request ${body.substringBefore(':')} sent to the carrier" }
             Result.Sent
         } catch (e: Exception) {
             Journal.failed(e) { "voicemail" }
-            Result.Failed(e.javaClass.simpleName, e.message.orEmpty())
+            Result.Failed(e.javaClass.simpleName, e.message ?: "<no message>")
         }
     }
 }

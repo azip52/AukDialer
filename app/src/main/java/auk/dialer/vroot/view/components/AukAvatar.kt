@@ -1,6 +1,5 @@
 package auk.dialer.vroot.view.components
 
-import auk.dialer.vroot.R
 import auk.dialer.vroot.view.theme.AUK_AVATAR_SHAPE_HEART
 import kotlin.math.roundToInt
 import androidx.compose.ui.layout.layout
@@ -22,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -392,12 +390,7 @@ fun AukAvatar(
                     tint = colors.content,
                     modifier = Modifier.size(iconSize)
                 )
-            } else if (
-                photoUri == "voicemail://icon" || name == stringResource(R.string.nav_voicemail) ||
-                name.equals("Voicemail", ignoreCase = true) ||
-                name.equals("Messagerie vocale", ignoreCase = true) ||
-                name.equals("Poczta głosowa", ignoreCase = true)
-            ) {
+            } else if (photoUri == "voicemail://icon" || name.equals("Voicemail", ignoreCase = true) || name.equals("Messagerie vocale", ignoreCase = true) || name.equals("Poczta głosowa", ignoreCase = true)) {
                 Icon(
                     painter = avatarFallbackIcon(Icons.Outlined.Voicemail, iconSize) { it.voicemail },
                     contentDescription = null,

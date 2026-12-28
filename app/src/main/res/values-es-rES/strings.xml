@@ -162,6 +162,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Privado</string>
     <string name="contact_move_failed">Contacto no movido: sigue en los contactos privados</string>
+    <string name="no_app_for_it">Ninguna aplicación de este teléfono puede abrir esto</string>
     <string name="contact_move_to_storage">Mover al almacenamiento</string>
     <string name="contact_move_private_storage_title">Almacenamiento privado</string>
     <string name="contact_move_private_storage_supporting">Solo en la aplicación</string>
@@ -949,5 +950,4 @@
     <string name="fake_call_launcher_supporting">Aparece al mantener pulsado el icono de la aplicación</string>
     <string name="fake_call_needs_default">AukDialer debe ser la aplicación de teléfono predeterminada para hacer una llamada falsa</string>
     <string name="fake_call_needs_background">Permita la actividad en segundo plano para hacer una llamada falsa</string>
-    <string name="settings_call_background_preview_caller">Alice Martin</string>
 </resources>

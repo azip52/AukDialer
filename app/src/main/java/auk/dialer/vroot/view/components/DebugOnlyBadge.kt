@@ -24,7 +24,7 @@ import auk.dialer.vroot.R
 fun DebugOnlyBadge(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .background(Color(0xFFFF8C00), RoundedCornerShape(9.dp))
+            .background(TrialBadgeColor, RoundedCornerShape(9.dp))
             .padding(start = 5.dp, end = 7.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -166,6 +166,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Личный</string>
     <string name="contact_move_failed">Контакт не перемещён: он по-прежнему в личных контактах</string>
+    <string name="no_app_for_it">На этом телефоне нет приложения, которое может это открыть</string>
     <string name="contact_move_to_storage">Переместить в хранилище</string>
     <string name="contact_move_private_storage_title">Личное хранилище</string>
     <string name="contact_move_private_storage_supporting">Хранилище приложения</string>
@@ -962,5 +963,4 @@
     <string name="fake_call_launcher_supporting">Появляется при удерживании значка приложения</string>
     <string name="fake_call_needs_default">Чтобы запустить ложный звонок, AukDialer должен быть приложением для звонков по умолчанию</string>
     <string name="fake_call_needs_background">Чтобы запустить ложный звонок, разрешите работу в фоновом режиме</string>
-    <string name="settings_call_background_preview_caller">Alice Martin</string>
 </resources>
