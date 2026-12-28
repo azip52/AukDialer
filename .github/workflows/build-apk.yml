@@ -1,0 +1,41 @@
+name: Build test APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install Android SDK platform
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"'
+
+      # The trial variant uses a separate app ID and the Android debug key on a clean runner.
+      - name: Run unit tests and assemble the trial APK
+        run: ./gradlew --no-daemon :app:testTrialUnitTest :app:assembleTrial
+
+      - name: Record APK checksum
+        run: sha256sum app/build/outputs/apk/trial/*.apk
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: AukDialer-trial
+          path: app/build/outputs/apk/trial/*.apk
+          if-no-files-found: error
+          compression-level: 0
