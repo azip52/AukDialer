@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -68,11 +69,13 @@ import auk.dialer.vroot.view.components.AukSectionHeader
 import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.AukSelectionRow
 import auk.dialer.vroot.view.components.rememberContactStorageOptions
+import auk.dialer.vroot.view.components.AukTextButton
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinActivityViewModel
+import auk.dialer.vroot.view.theme.LocalAccentTextColor
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
@@ -405,7 +408,7 @@ fun ContactEditScreen(
                                 onDelete = { form = form.copy(phones = form.phones.without(index).ifEmpty { listOf(PhoneNumberEntry("")) }) }
                             )
                         }
-                        TextButton(
+                        AukTextButton(
                             onClick = { form = form.copy(phones = form.phones + PhoneNumberEntry("")) },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
@@ -437,7 +440,7 @@ fun ContactEditScreen(
                                 onDelete = { form = form.copy(emails = form.emails.without(index).ifEmpty { listOf(EmailEntry("")) }) }
                             )
                         }
-                        TextButton(
+                        AukTextButton(
                             onClick = { form = form.copy(emails = form.emails + EmailEntry("")) },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
@@ -468,7 +471,7 @@ fun ContactEditScreen(
                                 onDelete = { form = form.copy(addresses = form.addresses.without(index).ifEmpty { listOf(AddressEntry("")) }) }
                             )
                         }
-                        TextButton(
+                        AukTextButton(
                             onClick = { form = form.copy(addresses = form.addresses + AddressEntry("")) },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
@@ -494,7 +497,7 @@ fun ContactEditScreen(
                                 onDelete = { form = form.copy(events = form.events.without(index)) }
                             )
                         }
-                        TextButton(
+                        AukTextButton(
                             onClick = { pickingIndex = form.events.size },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
@@ -631,7 +634,7 @@ private fun EventDatePickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(
+            AukTextButton(
                 enabled = state.selectedDateMillis != null,
                 onClick = {
                     state.selectedDateMillis?.let { millis ->
@@ -642,11 +645,12 @@ private fun EventDatePickerDialog(
             ) { Text(stringResource(R.string.action_done)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) { Text(stringResource(R.string.action_cancel)) }
+            AukTextButton(onClick = onDismissRequest) { Text(stringResource(R.string.action_cancel)) }
         }
     ) {
         DatePicker(
             state = state,
+            colors = DatePickerDefaults.colors(todayContentColor = LocalAccentTextColor.current, currentYearContentColor = LocalAccentTextColor.current),
             title = {
                 Row(
                     modifier = Modifier
@@ -789,6 +793,7 @@ private fun ContactTextField(
             interactionSource.interactions.collect { if (it is PressInteraction.Release) currentOnClick() }
         }
     }
+    val accent = MaterialTheme.softAccentColors
     TextField(
         value = value,
         onValueChange = onValueChange,
@@ -803,11 +808,14 @@ private fun ContactTextField(
         shape = RoundedCornerShape(16.dp),
         colors = TextFieldDefaults.colors(
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            focusedContainerColor = MaterialTheme.softAccentColors.field,
+            focusedContainerColor = accent.field,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
-            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+            cursorColor = accent.onField,
+            selectionColors = TextSelectionColors(accent.onField, accent.onField.copy(alpha = 0.4f)),
+            focusedLabelColor = accent.onField,
+            focusedLeadingIconColor = accent.onField,
             unfocusedLeadingIconColor = MaterialTheme.colorScheme.primary
         )
     )
