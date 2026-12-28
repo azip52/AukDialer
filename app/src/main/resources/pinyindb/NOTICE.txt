@@ -1,5 +1,23 @@
-unicode_to_hanyu_pinyin.txt is the unmodified pinyin4j (Li Min) dictionary
-distributed with Emerald Dialer 1.0.23.
+本词典基于 Emerald Dialer 1.0.23 所带的 pinyin4j 字典（Li Min）。
+azip52/AukDialer 于 2026-12-28 补充了 525 个原来标为 none0 的条目。
+原有读音保持不变。下方保留上游许可原文。
+
+其中 518 字取自 mozillazg/pinyin-data 0.16.2 的 pinyin.txt，
+转换为数字标调，轻声或未标调记作 5，ü 记作 u:。
+https://github.com/mozillazg/pinyin-data/blob/master/pinyin.txt
+原始 Git blob 为 f95b1c5c9d7dfd4e3b8c63b9d3b7b5044a84bc99。
+
+另据汉典对应字条补入瓧、瓰、瓱、瓼、甅。合音词保留各音节声调。
+桛使用日语读法 kasei、kase 作为拨号检索别名，不代表普通话读音。
+烪的 zhèn 据维基词典引述的《全字库 CNS11643》（2024）。
+https://www.zdic.net/hans/瓧
+https://www.zdic.net/hans/瓰
+https://www.zdic.net/hans/瓱
+https://www.zdic.net/hans/瓼
+https://www.zdic.net/hans/甅
+https://www.zdic.net/hans/桛
+https://zh.wiktionary.org/w/index.php?title=桛&oldid=7787460
+https://zh.wiktionary.org/w/index.php?title=烪&oldid=9677641
 
 Source
 https://github.com/HenriDellal/emerald-dialer/blob/e21ad030af4369acb05529eb6432794b0a631f26/app/src/main/assets/pinyindb/unicode_to_hanyu_pinyin.txt
@@ -17,3 +35,25 @@ GNU General Public License for more details.
 
 This distribution uses GNU GPL version 3. See LICENSE in the source tree
 or https://www.gnu.org/licenses/gpl-3.0.html for the license text.
+
+The MIT License (MIT)
+
+Copyright (c) 2016 mozillazg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

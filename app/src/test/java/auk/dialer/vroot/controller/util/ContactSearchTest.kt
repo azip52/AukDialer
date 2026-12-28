@@ -33,11 +33,41 @@ class ContactSearchTest {
     }
 
     @Test
+    fun includesFormerlyMissingReadingsAndJapaneseSearchAliases() {
+        contact("丆三").finds("47", "426726")
+        contact("摗").finds("768", "7664")
+        contact("烪").finds("9436")
+        contact("桛").finds("5273", "52734")
+        contact("瓧").finds("74492")
+        contact("瓰").finds("33692")
+        contact("瓱").finds("62692")
+        contact("瓼").finds("5492")
+        contact("甅").finds("54")
+    }
+
+    @Test
+    fun everyDictionaryEntryHasSearchableReadings() {
+        val stream = checkNotNull(javaClass.getResourceAsStream("/pinyindb/unicode_to_hanyu_pinyin.txt"))
+        val characters = mutableSetOf<Char>()
+        stream.bufferedReader().forEachLine { line ->
+            val c = line.substringBefore(' ').toInt(16).toChar()
+            assertTrue("Duplicate $c", characters.add(c))
+            val index = checkNotNull(PinyinKeys.from(c.toString()))
+            for (reading in line.substringAfter('(').substringBefore(')').split(',')) {
+                val keys = dialPadKeys(reading.filter { it in 'a'..'z' })
+                assertTrue(line, reading != "none0" && index.matches(keys))
+            }
+        }
+        assertTrue(characters.contains('〇'))
+        assertTrue(('\u4e00'..'\u9fa5').all { it in characters })
+    }
+
+    @Test
     fun handlesLatinWordsDigitsAndSeparatorsNextToChinese() {
         contact("Tom张-三").finds("86697", "86694264", "97")
         contact("张三A2").finds("9722", "72622", "22")
         contact("张 三").finds("97")
-        val unknown = contact("张丆三")
+        val unknown = contact("张\u9fff三")
         assertFalse(unknown.matchesDialled("97", true))
         unknown.finds("726")
     }
