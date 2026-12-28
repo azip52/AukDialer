@@ -1,120 +1,75 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" width="120" height="120" alt="AukDialer logo">
+<img src=".github/assets/logo.svg" width="100" height="100" alt="AukDialer 标志">
 
-# AukDialer
+# AukDialer 中文版
 
-**A modern, free and open-source Phone app for Android.**<br>
-**No ads, no tracking, no Google services.**
+**用拨号键盘搜中文联系人。输入 `97` 找到“张三”，无需切换输入法。**
 
-![Version](https://img.shields.io/badge/version-0.9.8--alpha-bf8700?style=for-the-badge)
-![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![License](https://img.shields.io/badge/license-GPL%20v3-1976D2?style=for-the-badge)
+[下载测试版](https://github.com/azip52/AukDialer/actions/workflows/build-apk.yml) · [更新记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [开发交接](HANDOFF.md)
 
 </div>
 
----
+这是 [Victor-root/AukDialer](https://github.com/Victor-root/AukDialer) 的中文分支。应用免费开源，无广告、无跟踪，无须 Google 服务。拼音索引在手机上生成，查询时无须联网。
 
-## 📸 Screenshots
+## 本分支新增功能
 
-<p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/recents-dark.png"><img width="200" alt="Recents" src=".github/assets/screenshots/recents-light.png"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/details-dark.png"><img width="200" alt="Contact details" src=".github/assets/screenshots/details-light.png"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/incoming-dark.png"><img width="200" alt="Incoming call" src=".github/assets/screenshots/incoming-light.png"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/custom-dark.png"><img width="200" alt="Call screen background picker" src=".github/assets/screenshots/custom-light.png"></picture>
-</p>
+- **中文拼音 T9**。在拨号键盘上按首字母、全拼或两者混合搜索姓名、昵称和公司名。支持从名字中间的汉字开始、简繁汉字、多音字和中英文混排。
+- **补全原词典的 525 个空缺**。20,903 个条目均可按键检索。524 个补充了有出处的汉语读音。“桛”采用日语读法 `kase`、`kasei` 作为检索别名。详见[词典说明](app/src/main/resources/pinyindb/NOTICE.txt)。
+- **简体与繁体中文界面**。覆盖首次设置、拨号、联系人、通话、录音、语音信箱、通知、无障碍说明和调试工具。保留原有语言。应用默认跟随系统语言，Android 13 及以上也可在系统的应用语言设置中选择中文。
+- **测试版使用正常外观**。桌面名称为“电话”，应用图标与页面标题不显示 TEST 标记。独立包名和调试工具仍保留。
+- **自动构建**。每次推送到 `main` 都会运行单元测试、生成测试签名 APK 并发布构建产物。
 
-<p align="center"><sub>A different color on every screenshot: I like to leave the choice to you, the app and even its icon take the color you want.</sub></p>
+> **维护者指定的开发署名**
+> “本 fork 的新增功能完全由 GPT-6.3-Astra 实现。”
+>
+> 这段署名由维护者提供，范围限于本分支新增工作。上游应用、参考实现、字典和第三方组件仍归各自作者所有。
 
----
+## 如何使用拼音拨号
 
-## ✨ Highlights
+在“设置 → 通话设置”中开启 **T9 拨号**，然后打开拨号键盘。可随时在音节中间停止输入，查看匹配的联系人。
 
-- **Customizable call screen**: animated, plain, gradient or photo backgrounds, and four ways to answer.
-- **Call recording** through Shizuku.
-- **T9 search** with offline Chinese pinyin, filterable call history, encrypted private contacts and call blocking.
-- **Customizable from end to end**: Material You colors or 20 colors of your choice, and the **app icon** on your home screen can take the same color. AMOLED mode, 11 avatar shapes, Material 3 Expressive design.
-- **Edge to edge mode**, optional: the app draws under the status and navigation bars, and the header folds away as you scroll to leave all the room to the content.
-- **Adjustable vibrations**, one by one, with a live preview.
-- **No ads, no tracking, no Google services**: works on LineageOS, GrapheneOS or /e/OS.
+| 联系人 | 想输入的字母 | 按键 | 匹配方式 |
+| --- | --- | --- | --- |
+| 张三 | ZS | `97` | 首字母 |
+| 张三 | ZHANGSAN | `94264726` | 全拼 |
+| 张三 | Z + SAN | `9726` | 混拼 |
+| 张三 | SAN | `726` | 从名字开始 |
+| 重庆 | CQ 或 ZQ | `27` 或 `97` | 匹配“重”的不同读音 |
+| Tom张三 | TOM + ZS | `86697` | 中英文混排 |
 
-> [!NOTE]
-> **Visual voicemail** is experimental: it has only been tested with one French carrier, and support for other carriers will depend on feedback from the community.
+关闭 T9 后，拨号键盘仍会匹配电话号码。多音字会尝试词典中的所有读音，可能会出现同键候选。词典范围以原表为准，未覆盖全部 Unicode 汉字。普通搜索框仍按文字或号码搜索。
 
----
+## 获取 APK
 
-## Pinyin dialing
+1. 打开 [GitHub Actions](https://github.com/azip52/AukDialer/actions/workflows/build-apk.yml)，选择 `main` 上最近一次成功的构建。下载产物通常需要登录 GitHub。
+2. 在运行页面底部的 **Artifacts** 中下载 **AukDialer-trial** 并解压。
+3. 核对 `SHA256SUMS` 后，将 APK 复制到手机。压缩包内的 `SOURCE.txt` 指向本次构建的完整源码，`LICENSE` 为 GPLv3 许可原文。
 
-With T9 dialing enabled, type initials, full syllables or a mix on the dial pad.
-For 张三, try `97` (ZS), `94264726` (ZHANGSAN) or `9726` (Z + SAN).
-You can also start at 三 with `726`. Names, nicknames and companies are indexed
-on the device. Characters with several readings match any reading in the dictionary.
+测试包名为 `auk.dialer.vroot.test`，可与正式版 `auk.dialer.vroot` 共存。两者图标和名称相同，可通过应用信息中的版本后缀 `-test` 辨认。仅在准备接管通话时才将它设为默认电话应用。
 
-### Test APK
+**升级前请留意签名。** GitHub 的全新构建环境会生成新的调试密钥。签名不一致时，Android 会拒绝覆盖安装。卸载会清除应用私有数据，请先确认私密联系人和录音已妥善备份。
 
-Each push to `main` runs the unit tests and uploads **AukDialer-trial** in
-[GitHub Actions](../../actions/workflows/build-apk.yml). You can also run the workflow manually.
-The test app (`auk.dialer.vroot.test`) can be installed alongside the regular app.
-Each clean runner generates a debug signing key, so upgrading between CI builds may
-require uninstalling the previous test app, which removes its local data.
+## 主要功能与界面
 
-## 🧪 Why an alpha?
+| 最近通话 | 联系人详情 | 来电界面 | 个性化 |
+| --- | --- | --- | --- |
+| ![最近通话](.github/assets/screenshots/recents-light.png) | ![联系人详情](.github/assets/screenshots/details-light.png) | ![来电界面](.github/assets/screenshots/incoming-light.png) | ![个性化](.github/assets/screenshots/custom-light.png) |
+| ![深色最近通话](.github/assets/screenshots/recents-dark.png) | ![深色联系人详情](.github/assets/screenshots/details-dark.png) | ![深色来电界面](.github/assets/screenshots/incoming-dark.png) | ![深色个性化](.github/assets/screenshots/custom-dark.png) |
 
-AukDialer is still under development. I use it every day as my main Phone app, but I prefer to test it thoroughly, on more phones and in more situations, before releasing a final version.
+以上为上游界面示意图。应用支持自定义通话背景和接听方式、通话记录筛选、加密私密联系人、来电拦截、模拟来电和悬浮球。可以使用 Material You 动态配色或 20 种预设颜色，并调整图标、头像、振动和导航方式。
 
-Until then, bugs are still possible. If you find one, open an issue: every report helps reach the final version sooner.
+通话录音可通过 Shizuku 录制双方声音。使用前请确认当地法律和相关人员的同意要求。可视语音信箱仍在试验阶段，兼容性取决于运营商。遇到问题时，可从“设置 → 语音信箱 → 复制诊断信息”获取报告，分享前请先检查个人信息。
 
-Using AukDialer heavily and noticing lots of things day after day? Rather than opening one issue per bug, open **a single one** with the full list, and keep adding to it as you go. Tracking is much simpler for everyone.
+## 开发与反馈
 
-I'm also open to **feature requests**: if something is missing from your daily use, suggest it in an issue.
+项目处于 Alpha 阶段。欢迎提交可复现的问题、翻译改进和新功能建议。分享截图前，请先在设置中开启“截图模式”并检查画面。
 
----
+- [贡献指南](CONTRIBUTING.md) · [翻译指南](TRANSLATING.md) · [开发交接与验证步骤](HANDOFF.md)
+- [上游项目及作者支持方式](https://github.com/Victor-root/AukDialer#readme) · [上游正式版](https://github.com/Victor-root/AukDialer/releases)
 
-## 📥 Download
+## 项目来源与许可
 
-AukDialer will **never** be published on the Google Play Store. I don't want to depend on Google, nor pay for the right to share a free app, nor bend to rules that keep changing at Google's whim. For me, that goes against the very spirit of open source.
+本分支按 [GNU GPL 第 3 版](LICENSE) 发布。原项目由 [Victor-root](https://github.com/Victor-root) 维护，源自 [Grinch_](https://github.com/user-grinch) 在 Rivo 转为闭源前以 GPLv3 发布的代码。感谢上游开发者、翻译者和测试者。
 
-I recommend installing AukDialer with **[Omnify](https://github.com/Victor-root/Omnify)**, my app store: an F-Droid client that also installs and updates apps published directly on GitHub, GitLab or Codeberg. You get every AukDialer update as soon as it is out, without having to fetch it by hand.
-
-<p align="center">
-  <a href="https://victor-root.github.io/Omnify/add.html?url=https%3A%2F%2Fgithub.com%2FVictor-root%2FAukDialer"><img src="https://victor-root.github.io/Omnify/assets/get-it-on-omnify.svg" alt="Get it on Omnify"/></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/Victor-root/AukDialer/releases"><img src=".github/assets/badges/get-it-on-github.svg" alt="Get it on GitHub"/></a>
-</p>
-
----
-
-## 🤝 Contributing
-
-Bug reports, ideas, translations and pull requests are welcome. Everything is explained in the [Contributing Guide](CONTRIBUTING.md).
-
----
-
-## 🔀 Why this fork?
-
-I started out as a contributor to **Rivo**. I loved the app and gave my time to make it better.
-
-Then, in September 2026, AdMob ads were added to it. That's the day I stopped contributing and started this fork. A Phone app has access to all your contacts and your call history: putting an ad kit in it is a betrayal of the people who trusted it, and a slap in the face of open source, from a project built with the help of its community.
-
-Rivo has since [become proprietary](https://github.com/user-grinch/RivoPhone/discussions/371): one more betrayal, this time of everyone who contributed code and translations to it under GPL v3. It only confirmed I was right to leave. AukDialer only relies on the code Rivo published under GPL v3, before that change, and will stay free: no ads, no tracking, ever.
-
----
-
-## 💜 Support
-
-AukDialer is free, and will stay that way. I build it in my spare time, because I love open source and want a Phone app I can trust.
-
-The simplest way to help costs nothing: **⭐ star the repository**. It helps other people find AukDialer, and it shows me the project is worth the time I put into it. A bug report or a translation helps a lot too.
-
-And if you feel like giving something back, you can, entirely optional:
-
-- **Bitcoin (BTC)**: `bc1q0juq85jc0ja56uw6y3vgr027czsw26cam926tn`
-- **Monero (XMR)**: `8BwqFRk7ofSLkYq2gtRyWEBQit86C58M6SebpEL7kP5R2vWPsAUGobGDMfR3aKA1jHJ5Qp8qbYyNLZLFv9z6YBdaKixGyPt`
-
----
-
-## 📄 License
-
-GPL v3. See [LICENSE](LICENSE). Based on the GPL v3 code of Rivo by [Grinch_ (user-grinch)](https://github.com/user-grinch).
-
-The pinyin matching approach was inspired by [Emerald Dialer](https://github.com/HenriDellal/emerald-dialer)
-and handsomezhou's PinyinSearch. This fork uses the unmodified pinyin4j dictionary
-from Emerald Dialer. See the [dictionary notice](app/src/main/resources/pinyindb/NOTICE.txt).
+拼音检索思路参考 [Emerald Dialer](https://github.com/HenriDellal/emerald-dialer) 和 handsomezhou 的 PinyinSearch。Kotlin 匹配器使用 pinyin4j 词典，并合入 [pinyin-data](https://github.com/mozillazg/pinyin-data) 等来源的补充读音。原始许可、数据版本和修改说明见[词典声明](app/src/main/resources/pinyindb/NOTICE.txt)。

@@ -1,146 +1,84 @@
-# 📋 Changelog
+# 更新记录
 
-## 🚀 v0.9.8-alpha (2026-12-24)
+## 中文分支 · 2026-12-28
 
-Fake calls, a floating call bubble, number tags and hidden contacts. Most of it comes from the ideas and tests of [nesquix](https://github.com/nesquix), [#9](https://github.com/Victor-root/AukDialer/discussions/9), thank you.
+- 新增离线拼音 T9，支持首字母、全拼、混拼、多音字和中英文混排。姓名、昵称和公司名均可匹配。
+- 补齐原拼音表 525 个空缺。524 字补入汉语读音，“桛”使用日语检索别名。增加全表匹配测试。
+- 加入简体与繁体中文资源，覆盖首次设置、常用功能、无障碍说明、通知和调试工具。新增资源完整性测试。
+- 移除测试包页面标题、桌面名称和图标上的 TEST 标记，保留独立包名及测试签名。
+- 加入 GitHub Actions 自动构建、测试和 APK 校验，附上许可证与对应源码链接。
+- 将项目说明、贡献及翻译指南、问题反馈模板和历史更新记录改为中文，补充[开发交接](HANDOFF.md)。
 
-### ✨ Added
-- **Fake call**, to get out of a situation: pick the caller, the delay and even a voice, then start it from the app, the volume buttons, a quick settings tile or the app icon.
-- **Floating call bubble** over the other apps, which can also answer when an app fills the screen.
-- **Tags on unsaved numbers**, with a color and an optional duration.
-- **Hidden private contacts**, behind the phone's own lock. A contact that stops being private returns to the account it came from.
-- **Call screen buttons** can be rearranged, and call buttons can have their own color.
-- **Speaker to earpiece** at the ear, as an option.
+以下为上游版本的历史记录。
 
-### 🔄 Changed
-- **Much smoother welcome screen**.
-- New notification icons, and settings icons with their own colors and shape.
-- Translations completed in every language.
-- Android's automatic backup is off for the app's data.
+## v0.9.8-alpha · 2026-12-24
 
-### 🐛 Fixed
-- Various fixes.
+感谢 [nesquix](https://github.com/nesquix) 在[讨论 #9](https://github.com/Victor-root/AukDialer/discussions/9) 中提供建议并参与测试。
 
-## 🚀 v0.9.7-alpha (2026-12-18)
+- 新增模拟来电，可设置来电人、延迟和语音，通过应用、音量键、快捷设置图块或应用图标触发。
+- 新增通话悬浮球，在其他应用全屏显示时也能接听。未保存的号码可添加带颜色和有效期的标签。
+- 私密联系人可隐藏并使用手机锁保护。取消私密保护后，联系人会回到原账号。
+- 可调整通话按钮顺序和颜色。支持靠近耳朵时从免提切换到听筒。
+- 优化欢迎页流畅度，更换通知图标，支持自定义设置图标的形状和颜色。
+- 补齐上游各语言翻译，关闭应用数据的 Android 自动备份，修复若干问题。
 
-A glass look across the app, settings you can search, and smoother motion on modest phones.
+## v0.9.7-alpha · 2026-12-18
 
-### ✨ Added
-- **Glass effect**, an option in the interface settings: the headers, bottom bar, side menu, sheets, dial pad, floating buttons and call controls float over the content like frosted glass.
-- **Search in the settings**, from the home header, leading straight to the option found.
-- **Headers can hide while scrolling**, with or without the glass effect.
-- **Bar colour slider**, from plain to fully tinted with the theme's color.
+- 新增玻璃效果，可用于顶栏、底栏、侧边菜单、面板、拨号键盘、悬浮按钮和通话控件。
+- 首页顶栏支持搜索设置并跳转。滚动时可隐藏顶栏，也可通过滑块调整栏位的主题色浓度。
+- 优化低配置设备上的转场和动态通话背景，消除侧边菜单打开时的回弹。更新工具和依赖库，修复若干问题。
 
-### 🔄 Changed
-- **Smoother animations and transitions**, above all on modest phones, and lighter animated call backgrounds.
-- The side menu slides open without bouncing.
-- Tools and libraries updated.
+## v0.9.6-alpha · 2026-12-13
 
-### 🐛 Fixed
-- Various fixes.
+- 最近通话、联系人、收藏、语音信箱和录音支持排序。菜单可从顶部或底部打开，整合账号和存储位置筛选，并支持按姓氏排序。感谢 [Rorschach1010](https://github.com/Rorschach1010) 的[建议 #5](https://github.com/Victor-root/AukDialer/issues/5)。
+- 收藏可切换为列表，未保存的号码拥有独立配色。
+- 优化页面、标签页和联系人详情之间的过渡，以及顶栏展开和收起的动效。修复若干问题。
 
-## 🚀 v0.9.6-alpha (2026-12-13)
+## v0.9.5-alpha · 2026-12-11
 
-Sort your lists, and a much smoother app.
+- 通话界面、通知和屏幕阅读器支持使用系统 SIM 卡名称，可在设置中显示和修改。
+- 通话、通知和录音中会标明隐藏号码、未知号码及公用电话。无法发短信时不显示短信按钮。
+- 状态栏气泡标明转接来电，显示主题色徽标及 SIM 卡。语音留言菜单支持直接回拨。
+- 修复 Material You 忽略系统自选颜色的问题，感谢 [RagibHasin](https://github.com/RagibHasin)。
+- 部分手机无法播放可视语音留言时，先尝试通过系统信箱服务下载音频。感谢 [nesquix](https://github.com/nesquix) 在 Honor 和 Bouygues Telecom 环境下的反馈。
+- 修复长姓名、大字体、小屏幕、双通话、转接来电及 SIM 卡名称在深浅色模式下的截断和重叠。
+- 通话键盘填满顶栏下方空间。点按另一通电话的卡片即可交换通话，卡片只保留挂断按钮。
+- 删除留言后列表立即更新。仅双卡时显示对应颜色的 SIM 卡标识。
 
-### ✨ Added
-- **Sorting** for Recents, Contacts, Favorites, Voicemail and Recordings, in a menu that opens from the top or the bottom of the screen, as you choose. Contacts' storage and account filters moved into it too. Contacts can be sorted by last name. Thanks to [Rorschach1010](https://github.com/Rorschach1010), [#5](https://github.com/Victor-root/AukDialer/issues/5).
-- **Favorites can be shown as rows**, like the contacts.
-- Callers known only by number get a color of their own.
+## v0.9.4-alpha · 2026-12-08
 
-### 🔄 Changed
-- **Smoother transitions** between screens, tabs, search and contact pages, and a header that grows and shrinks in one movement.
+- 新增黑色、白色和单色图标及配色预览，感谢 [Catalyst126](https://github.com/Catalyst126)。
+- 修复可视语音信箱忽略部分运营商普通短信响应的问题，并为 Bouygues Telecom 提供所需客户端名称。此功能仍处于试验阶段。
 
-### 🐛 Fixed
-- Various fixes.
+## v0.9.3-alpha · 2026-12-08
 
-## 🚀 v0.9.5-alpha (2026-12-11)
+- 标明转接来电，在运营商提供来源号码时一并显示。
+- 运营商未响应首次请求时，尝试请求开通语音信箱，以改善与 Bouygues Telecom 等运营商的兼容性。
 
-A fuller call screen: SIM names, forwarded and withheld callers, and nothing cut off, even with long names. Material You follows the color you picked, and visual voicemail plays on more phones.
+## v0.9.2-alpha · 2026-12-02
 
-### ✨ Added
-- **SIM names**: the call screen, notifications and screen readers say a SIM by the name set in Android's settings. The settings can show that name beside each SIM's icon and rename every SIM.
-- **Withheld, unknown and payphone callers are named as such**, on the call screen, in notifications and in recordings, and there is no Message button when there is no number to text back.
-- **Forwarded calls in the status bubble**, with a round badge in the theme's color, and the SIM beside the call duration.
-- **Call back a voicemail's sender** from its menu.
+- 新增欢迎页，分步设置配色、导航、标签页、通话界面、头像、录音和可视语音信箱，支持实时预览。
+- 录音默认保存至 `Recordings/AukDialer`，卸载后仍保留。也可选择应用私有文件夹或其他目录。
+- 拨号按键音量可调，静音和振动模式下不播放。
+- 优化返回主页及更新后首次打开页面的流畅度。可视语音信箱会提示配置结果。
+- 拖动手柄即可调整标签页顺序。默认使用紫罗兰色。
+- 隐藏号码不再显示为 `-1`。新建联系人时可以选择应用打开后新增的账号。另有多处小修复。
 
-### 🐛 Fixed
-- **Material You ignored the color you picked** in Android's style settings and took the wallpaper's instead. Thanks to [RagibHasin](https://github.com/RagibHasin).
-- **Visual voicemail audio did not play on some phones**, such as Honor with Bouygues Telecom: the app now asks the phone's own voicemail service to download the message first. Thanks to [nesquix](https://github.com/nesquix).
-- **Nothing is cut or overlaps on the call screen** with long names, large text, small screens, two calls, forwarding or SIM names, in light and dark.
+## v0.9.1-alpha · 2026-11-25
 
-### 🔄 Changed
-- **The in-call keypad fills the room under its header**, with keys shaped like the dial pad's.
-- **The other call's card is simpler**: only hang up stays on it, and tapping the card swaps calls.
-- A deleted voicemail leaves the list at once, and its SIM shows as a small card in its color, only with two SIMs.
+- 新增侧边菜单，可替代底部导航栏。支持在首个标签页滑动打开，快捷访问拦截名单、私密联系人、快速拨号、备份、截图模式和设置。
+- 顶栏、状态栏和导航栏可使用黑白中性色。
+- 联系人详情页打开更流畅，顶栏显示姓名。录音列表及时更新。仅在多卡手机的未接来电通知中显示 SIM 卡。
+- 由 Saracroche 等第三方应用拦截来电时，由相应应用决定是否通知，避免重复提醒。修复若干小问题。
 
-## 🚀 v0.9.4-alpha (2026-12-08)
+## v0.9.0-alpha · 2026-11-21
 
-Visual voicemail listens to more carriers, and the app icon can be black, white or monochrome.
+AukDialer 首次公开发布，免费开源，无广告、无跟踪，无须 Google 服务。
 
-### ✨ Added
-- **Black, white and monochrome app icons**, with a preview of the icon when you pick its color. Thanks to [Catalyst126](https://github.com/Catalyst126).
-
-### 🐛 Fixed
-- **Visual voicemail ignored the answer of some carriers**, such as one sent as a plain text SMS. It may help Bouygues Telecom, which also gets the client name it expects. Still experimental.
-
-## 🚀 v0.9.3-alpha (2026-12-08)
-
-Forwarded calls say so, and visual voicemail tries harder with carriers that stay silent.
-
-### ✨ Added
-- **Forwarded calls are marked** on the call screen, with the number they were forwarded from when the carrier gives it.
-
-### 🔄 Changed
-- **Visual voicemail setup asks the carrier to switch the mailbox on** when it does not answer the first request, as Android's own phone app does. It may help carriers that stayed silent, such as Bouygues Telecom. Still experimental.
-
-## 🚀 v0.9.2-alpha (2026-12-02)
-
-A new welcome screen, a smoother app, and call recordings that survive an uninstall.
-
-### ✨ Added
-- **New welcome screen**: a few short steps to set the app up, each showing the real app as you choose. Colors, navigation and tabs, call screen, avatars, call recording and visual voicemail.
-- **Recordings kept after uninstalling**: they now go to Recordings/AukDialer. The settings can keep them in the app's private folder or a folder of your choice instead.
-- **Dial pad tone volume**, and no tones in silent or vibrate mode.
-
-### 🔄 Changed
-- **Smoother**: scrolling and going back to the main screen, and the first use of each screen after an update.
-- **Visual voicemail setup says whether it works**, instead of only sending the request. Still experimental: contributions for carriers that do not work yet are welcome.
-- **Tabs are reordered by dragging** a handle.
-- **Violet is the default color** instead of Material You.
-
-### 🐛 Fixed
-- **Hidden callers** are named as such, no longer shown as "-1".
-- **A new contact** offers an account added while the app was open.
-- Various small fixes.
-
-## 🚀 v0.9.1-alpha (2026-11-25)
-
-A side menu to choose instead of the bottom bar, neutral bars and faster pages.
-
-### ✨ Added
-- **Side menu**: the tabs can move to a menu that opens from the left, instead of the bottom bar. It also leads to blocked numbers, private contacts, speed dial, backup, screenshot mode and settings. Optionally, it opens with a swipe from the first tab.
-- **Neutral bars**: the header, status bar and navigation bar in white or black instead of the accent color.
-
-### 🔄 Changed
-- **The contact page opens smoothly** and shows the contact's name in the header.
-- **Call recordings show up at once**, like voicemail.
-- **The missed call notification names the SIM** only when the phone has several.
-
-### 🐛 Fixed
-- **No more notification for calls blocked by a spam blocking app** (Saracroche, for instance): that app decides whether to tell you.
-- Various small fixes.
-
-## 🚀 v0.9.0-alpha (2026-11-21)
-
-The first public release of AukDialer: a modern, free and open-source Phone app for Android, with no ads, no tracking and no Google services.
-
-### ✨ Highlights
-- **Customizable call screen**: animated, plain, gradient or photo backgrounds, and four ways to answer.
-- **Call recording** through Shizuku.
-- **T9 search**, filterable call history, encrypted private contacts and call blocking.
-- **Customizable from end to end**: Material You colors or 20 colors of your choice, and the app icon on your home screen can take the same color. AMOLED mode, 11 avatar shapes, Material 3 Expressive design.
-- **Edge to edge mode**, optional: the app draws under the status and navigation bars, and the header folds away as you scroll.
-- **Real contact management**: addresses, birthdays and other dates, kept on the phone or synced with your Google account, and shown in your own date format.
-- **Screenshot mode**: hides names, numbers and photos, so a screenshot of a bug can be shared as is.
-- **Visual voicemail** (experimental): only tested with one French carrier so far. If it doesn't work with yours, copy the diagnostics from Settings > Voicemail and attach them to an issue.
+- 支持动态、纯色、渐变和照片背景，提供四种接听方式。可通过 Shizuku 进行通话录音。
+- 提供 T9 搜索、通话记录筛选、加密私密联系人和来电拦截。
+- 支持 Material You、20 种配色、同色应用图标、AMOLED 纯黑模式、11 种头像形状和 Material 3 Expressive 设计。
+- 支持全面屏显示及滚动隐藏顶栏。
+- 可管理地址、生日和其他日期，支持本机保存、Google 账号同步和本地日期格式。
+- 截图模式可隐藏姓名、号码和照片。
+- 可视语音信箱初版仅在一家法国运营商上测试。遇到兼容性问题时可从语音信箱设置复制诊断信息。

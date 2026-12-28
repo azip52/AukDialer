@@ -1,32 +1,32 @@
-name: "Feature Request"
-description: "Have an idea? Tell us what would help"
-title: "[Feature Request] "
+name: "功能建议"
+description: "描述你希望改善的使用场景"
+title: "[功能建议] "
 labels: ["enhancement"]
 type: feature
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to suggest an idea. This request also serves as a public history of the project, so it must stay understandable to everyone. Describe simply what you need and what you would like to see. Please do not propose code changes: the maintainer takes care of that.
+        感谢建议。这里会保留公开的项目讨论记录，请用大家都能理解的语言说明需求和期望效果，具体实现交给维护者。
   - type: checkboxes
     id: checklist
     attributes:
-      label: "Before you submit"
+      label: "提交前确认"
       options:
-        - label: "I have checked that no identical request already exists."
+        - label: "我已确认没有相同的建议。"
           required: true
-        - label: "I know AukDialer is maintained by a single person and that this idea may not be implemented."
+        - label: "我了解项目维护精力有限，此建议可能不会实现。"
           required: true
   - type: textarea
     id: idea
     attributes:
-      label: "Your idea"
-      description: "What is missing or frustrating for you today, and what you would like to see instead."
+      label: "你的建议"
+      description: "现在使用时遇到什么困难？希望有哪些改进？"
     validations:
       required: true
   - type: input
     id: other-app
     attributes:
-      label: "Does another app already do it?"
-      description: "If so, which one: it helps to understand what you have in mind."
-      placeholder: "E.g.: Google Phone"
+      label: "其他应用中有类似功能吗？"
+      description: "如果有，请提供应用名称，方便了解你的想法。"
+      placeholder: "例如 Google 电话"

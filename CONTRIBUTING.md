@@ -1,59 +1,28 @@
-# 🤝 Contributing to AukDialer
+# 参与 AukDialer 中文版开发
 
-Thanks for your interest in contributing to **AukDialer**! 🚀
+感谢你帮助改进中文拨号体验。这个分支基于 [Victor-root/AukDialer](https://github.com/Victor-root/AukDialer)，涉及上游项目的变更请同时参阅[上游贡献说明](https://github.com/Victor-root/AukDialer/blob/main/CONTRIBUTING.md)。
 
----
+## 报告问题
 
-## 🐛 Reporting a bug
+先查看已有讨论，确认问题是否已经有人提交。请用简单的话说明你做了什么、实际结果和预期结果，再补充以下信息。
 
-First check that it hasn't been reported already, then give as many details as possible:
+- 手机型号、Android 版本、系统界面或第三方 ROM、AukDialer 版本和应用语言。
+- SIM 卡数量、所在国家或地区、运营商。通话问题请说明来电或去电，以及是否使用蓝牙或车载设备。
+- 复现步骤。拼音问题请用虚构姓名举例，同时写出所按数字、预期读音和 T9 开关状态。
+- 录音问题请说明 Shizuku 状态。联系人问题请说明存储账号类型。语音信箱问题可在“设置 → 语音信箱 → 复制诊断信息”中导出报告。
 
-* 📱 Phone, Android version, manufacturer skin or ROM, and AukDialer version
-* 📶 Number of SIM cards, carrier and country
-* 🔁 Steps to reproduce, what you expected and what actually happened
-* 🖼️ Screenshots, and Logcat logs if the problem keeps happening
-* 🔎 Depending on the case: Bluetooth or car kit, Shizuku version for call recording, the account the contact is saved in
-* 📬 Visual voicemail: attach the diagnostics (Settings → Voicemail → **Copy diagnostics**), it's what makes it possible to support your carrier. It contains no password and none of your callers' numbers.
+**请保护个人信息。** 在分享截图前先开启“设置 → 截图模式”，逐项检查截图和日志，删除号码、姓名、账户信息及其他隐私内容。不要公开真实通讯录或录音。
 
-> [!WARNING]
-> A Phone app shows personal data. Before posting a screenshot or logs, **hide your contacts' numbers, names and messages**. **Screenshot mode** (Settings) does it for you.
+## 建议功能
 
----
+描述遇到问题的场景、希望怎样解决，以及其他应用中可供参考的做法。相关问题可以集中在一份报告中。
 
-## 💡 Suggesting a feature
+## 提交修改
 
-Ideas are welcome! Open an issue describing **the need**: what you want to do and what stops you today.
+1. 每次提交聚焦一个变化。合并前请检查差异，避免夹带本地 SDK 路径、签名文件或构建目录。
+2. 新界面沿用现有组件、间距、配色和动效。文字放入 Android 资源，并同步维护简繁中文。详见[翻译指南](TRANSLATING.md)。
+3. 在仓库根目录运行 `./gradlew :app:testDebugUnitTest :app:assembleTrial`，Windows 下使用 `.\gradlew.bat`。
+4. 如有插卡测试机，请检查受影响的场景，并在获得授权后测试来电、去电和双方挂断。不要拨打紧急号码进行测试。
+5. 用普通用户能理解的语言描述变化。写明实测设备、系统、运营商及具体步骤，区分已验证和未验证的部分。借助 AI 时，请说明它参与了哪些工作，以及如何复核。
 
----
-
-## 🔧 Pull requests
-
-Pull requests are welcome! 🎉 One pull request = one clear change. Several small ones are better than a big one.
-
-* 📞 Never break the essentials: placing, receiving and hanging up a call
-* 🎨 Any visual addition must blend into the existing design: something out of line will get a request for changes
-* 🌐 Every new text goes in English in `values/strings.xml`. If your native language is another one, add it there too: a native translation is the most reliable (see [TRANSLATING.md](TRANSLATING.md))
-
-**📝 The description** must be understandable by any reader, even without any knowledge of code: the problem, what changes for the user, and how it was tested. **Code is not discussed there**: it is looked at during the review. The goal is that anyone browsing the history of pull requests understands what each one is about.
-
----
-
-## 🤖 With the help of an AI
-
-Using an AI (Claude, ChatGPT, Copilot...) to contribute is **welcome**, and it can write the description too, as long as it follows the rule above. Simply say that an AI was used.
-
-What is not welcome is **AI slop**: a generated change sent without being really tested. What matters above all is **testing**.
-
-* 📱 Test on a real phone with a SIM card: "it compiles" or "the AI says it works" are not tests
-* 🔁 Test the case you changed, but also the essentials around it: incoming call, outgoing call, hanging up from both sides
-* ⏳ Take your time: telephony on Android is finicky, and a bug can take a while to show up
-* 📋 In the description, say exactly what you did (phone, Android version, carrier, scenarios tried), not just "it works"
-* 🎯 Keep the change focused on the problem: no refactoring or "improvements" nobody asked for
-
-A pull request without serious testing will be **closed without review**.
-
----
-
-## 🙏 Thanks
-
-Every bug report, idea, translation or fix helps the project, even the smallest. 🚀
+本分支的自动化、测试包和设备交付流程见[开发交接](HANDOFF.md)。

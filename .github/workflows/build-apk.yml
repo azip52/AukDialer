@@ -1,4 +1,4 @@
-name: Build test APK
+name: 构建测试 APK
 
 on:
   push:
@@ -23,14 +23,14 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Install Android SDK platform
+      - name: 安装 Android SDK 平台
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"'
 
-      # The trial variant uses a separate app ID and the Android debug key on a clean runner.
-      - name: Run unit tests and assemble the trial APK
+      # trial 采用独立包名，干净的构建环境会生成 Android 调试密钥。
+      - name: 运行单元测试并构建 trial APK
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleTrial
 
-      - name: Include license, corresponding source link and APK checksum
+      - name: 附上许可证、对应源码链接和 APK 校验值
         run: |
           mkdir -p build/artifact
           cp LICENSE app/build/outputs/apk/trial/*.apk build/artifact/

@@ -1,18 +1,18 @@
-This description serves as a public history of the project: any reader must be able to understand it, even without any knowledge of code. Code is not discussed here: it is looked at during the review.
+请用普通用户能理解的语言撰写变更说明，技术细节可在代码审查时讨论。
 
-- [ ] I have read the [CONTRIBUTING.md](https://github.com/Victor-root/AukDialer/blob/main/CONTRIBUTING.md).
-- [ ] This PR contains only one change: a fix, a feature, or a cleanup.
-- [ ] I tested the change on a real phone with a SIM card.
-- [ ] If this PR touches the interface, it fits the rest of the app (spacing, alignment, colors).
+- [ ] 我已阅读[贡献指南](https://github.com/azip52/AukDialer/blob/main/CONTRIBUTING.md)。
+- [ ] 此次修改只处理一个问题、功能或清理任务。
+- [ ] 我已在装有 SIM 卡的真机上测试相关功能。
+- [ ] 涉及界面时，间距、对齐和配色与应用其他部分一致，并检查了简繁中文。
 
-## What it changes
+## 变更内容
 
-Which problem this PR solves, and what changes for the user.
+请说明解决了什么问题，以及用户会看到什么变化。
 
-## Testing
+## 验证情况
 
-Tell us the phone, the Android version, the carrier, and what you actually did: the case you changed, but also the essentials around it (incoming call, outgoing call, hanging up from both sides). Saying only that it works is not enough.
+请写明设备、Android 版本、运营商、操作步骤和实际结果。通话相关改动请覆盖来电、去电及双方挂断。尚未验证的项目请明确标注。
 
-## AI assistance
+## AI 协助
 
-If an AI was used for this PR, say so here, and how you checked the result.
+如使用 AI，请说明它完成的工作以及你如何复核结果。
