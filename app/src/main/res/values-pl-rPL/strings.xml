@@ -961,4 +961,5 @@
     <string name="fake_call_launcher_supporting">Widoczny po przytrzymaniu ikony aplikacji</string>
     <string name="fake_call_needs_default">AukDialer musi być domyślną aplikacją telefoniczną, aby uruchomić fałszywe połączenie</string>
     <string name="fake_call_needs_background">Aby uruchomić fałszywe połączenie, proszę zezwolić na aktywność w tle</string>
+    <string name="settings_call_background_preview_caller">Alice Martin</string>
 </resources>

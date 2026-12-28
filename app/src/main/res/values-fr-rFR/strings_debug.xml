@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="trial_badge">TEST</string>
     <string name="settings_debug_simulate_call_number_label">Numéro ou texte de l’appelant</string>
     <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
     <string name="debug_only_badge">DEBUG</string>

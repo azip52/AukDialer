@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.ComponentName
 import android.content.Context
@@ -35,7 +36,7 @@ object DebugCallSimulator {
         )
 
         try {
-            val account = PhoneAccount.builder(handle, "Auk test line")
+            val account = PhoneAccount.builder(handle, context.getString(R.string.debug_vvm_line))
                 .setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
                 .build()
             telecomManager.registerPhoneAccount(account)

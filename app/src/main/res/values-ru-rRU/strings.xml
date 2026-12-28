@@ -962,4 +962,5 @@
     <string name="fake_call_launcher_supporting">Появляется при удерживании значка приложения</string>
     <string name="fake_call_needs_default">Чтобы запустить ложный звонок, AukDialer должен быть приложением для звонков по умолчанию</string>
     <string name="fake_call_needs_background">Чтобы запустить ложный звонок, разрешите работу в фоновом режиме</string>
+    <string name="settings_call_background_preview_caller">Alice Martin</string>
 </resources>

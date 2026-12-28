@@ -16,8 +16,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.activeSims
 import auk.dialer.vroot.controller.vvm.VvmConfigOverride
 
@@ -44,18 +46,15 @@ fun VvmOverrideDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Carrier voicemail config") },
+        title = { Text(stringResource(R.string.debug_vvm_config)) },
         text = {
             Column {
-                Text(
-                    "Used only when the phone carries no voicemail config for the SIM. " +
-                        "Leave the port empty unless the carrier sends binary SMS."
-                )
+                Text(stringResource(R.string.debug_vvm_config_hint))
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = destination,
                     onValueChange = { destination = it },
-                    label = { Text("Destination number") },
+                    label = { Text(stringResource(R.string.debug_vvm_number)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
@@ -63,7 +62,7 @@ fun VvmOverrideDialog(
                 OutlinedTextField(
                     value = port,
                     onValueChange = { input -> port = input.filter { it.isDigit() } },
-                    label = { Text("Port (optional)") },
+                    label = { Text(stringResource(R.string.debug_vvm_port)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -80,22 +79,22 @@ fun VvmOverrideDialog(
                     onDismiss()
                     onApplied(
                         if (subs.isEmpty()) {
-                            "No active SIM to apply it to"
+                            context.getString(R.string.debug_vvm_no_sim)
                         } else {
-                            "Saved for ${subs.size} SIM(s), asking the carrier"
+                            context.getString(R.string.debug_vvm_saved, subs.size)
                         }
                     )
                 }
-            ) { Text("Save and test") }
+            ) { Text(stringResource(R.string.debug_vvm_save)) }
         },
         dismissButton = {
             TextButton(
                 onClick = {
                     activeSubscriptionIds(context).forEach { VvmConfigOverride.clear(context, it) }
                     onDismiss()
-                    onApplied("Override cleared")
+                    onApplied(context.getString(R.string.debug_vvm_cleared))
                 }
-            ) { Text("Clear") }
+            ) { Text(stringResource(R.string.action_clear)) }
         }
     )
 }

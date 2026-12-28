@@ -933,4 +933,5 @@
     <string name="fake_call_launcher_supporting">Erscheint beim Halten des App-Symbols</string>
     <string name="fake_call_needs_default">AukDialer muss die Standard-Telefon-App sein, um einen fingierten Anruf zu starten</string>
     <string name="fake_call_needs_background">Erlauben Sie die Hintergrundaktivität, um einen fingierten Anruf zu starten</string>
+    <string name="settings_call_background_preview_caller">Alice Martin</string>
 </resources>

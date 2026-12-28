@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
 import auk.dialer.vroot.view.components.AukSmallProgressIndicator
@@ -57,25 +59,25 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
             // In the icon's colour: the button can be filled with the accent itself.
             AukSmallProgressIndicator(color = LocalContentColor.current)
         } else {
-            Icon(Icons.Outlined.BugReport, contentDescription = "Debug tools")
+            Icon(Icons.Outlined.BugReport, contentDescription = stringResource(R.string.debug_vvm_tools))
         }
     }
 
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         DropdownMenuItem(
-            text = { Text("Add 1 voicemail") },
+            text = { Text(stringResource(R.string.debug_vvm_one)) },
             onClick = { run { VoicemailInjector.insertOne(context) } }
         )
         DropdownMenuItem(
-            text = { Text("Post new-voicemail notification") },
+            text = { Text(stringResource(R.string.debug_vvm_notify)) },
             onClick = { run { auk.dialer.vroot.controller.vvm.VvmNotifier(context).notifyNewVoicemails(1) } }
         )
         DropdownMenuItem(
-            text = { Text("Add 5 voicemails") },
+            text = { Text(stringResource(R.string.debug_vvm_five)) },
             onClick = { run { VoicemailInjector.insertBatch(context) } }
         )
         DropdownMenuItem(
-            text = { Text("Add from a random contact") },
+            text = { Text(stringResource(R.string.debug_vvm_random)) },
             onClick = {
                 run {
                     // Random rather than the first match: names, photos and
@@ -95,15 +97,15 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
             }
         )
         DropdownMenuItem(
-            text = { Text("Add one without audio") },
+            text = { Text(stringResource(R.string.debug_vvm_silent)) },
             onClick = { run { VoicemailInjector.insertWithoutAudio(context) } }
         )
         DropdownMenuItem(
-            text = { Text("Add a 60s one") },
+            text = { Text(stringResource(R.string.debug_vvm_long)) },
             onClick = { run { VoicemailInjector.insertLong(context) } }
         )
         DropdownMenuItem(
-            text = { Text("Restore deleted rows") },
+            text = { Text(stringResource(R.string.debug_vvm_restore)) },
             onClick = {
                 expanded = false
                 scope.launch {
@@ -111,9 +113,9 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
                         VoicemailInjector.restoreDeleted(context)
                     }
                     val message = if (restored > 0) {
-                        "Restored $restored row(s)"
+                        context.getString(R.string.debug_vvm_restored, restored)
                     } else {
-                        "Nothing to restore"
+                        context.getString(R.string.debug_vvm_nothing)
                     }
                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     onChanged()
@@ -121,19 +123,19 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
             }
         )
         DropdownMenuItem(
-            text = { Text("Delete all injected") },
+            text = { Text(stringResource(R.string.debug_vvm_delete)) },
             onClick = { run { VoicemailInjector.deleteAllOwned(context) } }
         )
         HorizontalDivider()
         DropdownMenuItem(
-            text = { Text("Carrier voicemail config") },
+            text = { Text(stringResource(R.string.debug_vvm_config)) },
             onClick = {
                 expanded = false
                 showOverrideDialog = true
             }
         )
         DropdownMenuItem(
-            text = { Text("Copy diagnostics") },
+            text = { Text(stringResource(R.string.voicemail_copy_diagnostics)) },
             onClick = {
                 expanded = false
                 diagnostics.copy()
@@ -154,7 +156,7 @@ fun VoicemailDebugMenu(onChanged: () -> Unit) {
                         voicemailRepo.requestProvisioning()
                     }
                     val summary = outcome.joinToString("\n") {
-                        "${it.carrierName.ifBlank { "subId ${it.subscriptionId}" }}: ${it.message}"
+                        "${it.carrierName.ifBlank { context.getString(R.string.debug_vvm_sub, it.subscriptionId) }}: ${it.message}"
                     }
                     if (summary.isNotBlank()) {
                         Toast.makeText(context, summary, Toast.LENGTH_LONG).show()

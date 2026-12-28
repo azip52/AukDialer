@@ -735,7 +735,7 @@
     <string name="settings_call_background_style_bubbles">Bubbles</string>
     <string name="settings_call_background_style_aurora">Aurora</string>
     <string name="settings_call_background_style_choose">Choose</string>
-    <string name="settings_call_background_preview_caller" translatable="false">Alice Martin</string>
+    <string name="settings_call_background_preview_caller">Alice Martin</string>
     <string name="settings_call_background_style_plain">Plain</string>
     <string name="settings_call_background_style_gradient">Gradient</string>
     <string name="settings_call_background_style_photo">Contact photo</string>

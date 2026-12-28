@@ -90,8 +90,7 @@ android {
             // existing release build instead of demanding an uninstall.
             signingConfig = hasReleaseKey ? signingConfigs.getByName('release') : signingConfigs.getByName('debug')
         }
-        // A test build to hand to a user: the debug build under another package and name, so it
-        // installs next to the real app, with a badge on its icon and in its title bars.
+        // Keep a separate package for testing while using the regular app name, icon and titles.
         trial {
             initWith buildTypes.getByName('debug')
             applicationIdSuffix = ".test"

@@ -949,4 +949,5 @@
     <string name="fake_call_launcher_supporting">Aparece al mantener pulsado el icono de la aplicación</string>
     <string name="fake_call_needs_default">AukDialer debe ser la aplicación de teléfono predeterminada para hacer una llamada falsa</string>
     <string name="fake_call_needs_background">Permita la actividad en segundo plano para hacer una llamada falsa</string>
+    <string name="settings_call_background_preview_caller">Alice Martin</string>
 </resources>
