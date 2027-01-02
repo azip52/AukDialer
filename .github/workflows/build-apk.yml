@@ -1,0 +1,60 @@
+name: 构建 Release APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: 安装 Android SDK 平台
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"'
+
+      - name: 使用临时测试密钥构建 release APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/aukdialer-test.jks
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: |
+          keytool -genkeypair -noprompt -storetype JKS -keystore "$KEYSTORE_PATH" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -alias "$KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Android Debug,O=Android,C=US"
+          ./gradlew --no-daemon :app:assembleRelease
+
+      - name: 验证 APK 签名并附上许可证、源码链接和校验值
+        run: |
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*.apk)
+          [[ ${#apks[@]} -eq 1 ]]
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          "$signer" verify --verbose "${apks[0]}"
+          mkdir -p build/artifact
+          cp LICENSE build/artifact/
+          cp "${apks[0]}" build/artifact/AukDialer-release.apk
+          cd build/artifact
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > SOURCE.txt
+          sha256sum *.apk | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: AukDialer-release
+          path: build/artifact/
+          if-no-files-found: error
+          compression-level: 0

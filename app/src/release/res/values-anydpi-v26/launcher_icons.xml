@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The default launcher and call activity aliases share this icon with the application. -->
+    <item type="mipmap" name="ic_launcher_alias_violet">@mipmap/ic_launcher</item>
+    <item type="mipmap" name="ic_launcher_round">@mipmap/ic_launcher</item>
+</resources>
